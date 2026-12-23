@@ -3,6 +3,7 @@
 Semester project (LLMs, NUST, 7th semester): adapt **Qwen/Qwen2.5-0.5B** into a bilingual Urdu–English instruction-following assistant with
 **Continual Pre-Training (CPT)** on an Urdu corpus + English replay, followed by **Supervised Fine-Tuning (SFT)** with ChatML.
 
+- **Start here → step-by-step: [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md)**
 - Plan & timeline: [docs/PLAN.md](docs/PLAN.md)
 - Experiments (RQ1, RQ2): [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)
 - Data pipeline: [docs/DATA.md](docs/DATA.md)
@@ -28,7 +29,8 @@ notebooks/        kaggle_colab_runner.ipynb
 ```bash
 pip install -r requirements.txt
 
-# 1. Data
+# 1. Data (Assignment-1 corpus -> 200 MB sample + its val split)
+python -m src.data.import_assignment --assignment-dir ../ASSIGNMENT --train-mb 200
 python -m src.data.clean_urdu        --config configs/data.yaml
 python -m src.data.build_cpt_mix     --config configs/data.yaml --urdu-ratio 0.7
 python -m src.data.build_sft         --config configs/data.yaml

@@ -20,7 +20,7 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-from src.data.text_utils import load_yaml, read_jsonl, write_json, write_jsonl
+from src.data.text_utils import load_yaml, normalize_urdu, read_jsonl, write_json, write_jsonl
 
 
 def count_tokens(tok, texts: list[str], batch: int = 256) -> list[int]:
@@ -110,9 +110,19 @@ def main():
     urdu_docs = [r["text"] for r in read_jsonl(processed / "urdu_clean.jsonl")]
     order = list(range(len(urdu_docs)))
     random.Random(cfg["seed"]).shuffle(order)
-    n_val = min(m["urdu_val_docs"], max(1, len(urdu_docs) // 10))
-    val_idx, train_idx = order[:n_val], order[n_val:]
-    urdu_val = [{"text": urdu_docs[i], "lang": "ur"} for i in val_idx]
+    val_file = m.get("urdu_val_file")
+    if val_file and Path(val_file).exists():
+        # Use Assignment-1's own val split (already disjoint from its train split)
+        vdocs = [normalize_urdu(r["text"]) for r in read_jsonl(val_file)]
+        vdocs = [t for t in vdocs if len(t) >= cfg["cleaning"]["min_doc_chars"]]
+        random.Random(cfg["seed"]).shuffle(vdocs)
+        urdu_val = [{"text": t, "lang": "ur"} for t in vdocs[: m["urdu_val_docs"]]]
+        train_idx = order
+        print(f"Urdu held-out set: {len(urdu_val)} docs from {val_file}")
+    else:
+        n_val = min(m["urdu_val_docs"], max(1, len(urdu_docs) // 10))
+        urdu_val = [{"text": urdu_docs[i], "lang": "ur"} for i in order[:n_val]]
+        train_idx = order[n_val:]
     write_jsonl(processed / "urdu_val.jsonl", urdu_val)
 
     train_texts = [urdu_docs[i] for i in train_idx]

@@ -23,6 +23,7 @@ cleaning:
 cpt_mix:
   total_tokens: 15000000       # per run; ~2-3 h LoRA on a T4 at seq 1024
   urdu_val_docs: 1000
+  urdu_val_file: data/raw/urdu_val/assignment1_val.jsonl   # Assignment-1 val split; falls back to a random split if missing
   english_val_docs: 1000
   english_source: wikipedia    # wikipedia | fineweb
   english_min_chars: 500

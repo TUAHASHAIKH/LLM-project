@@ -21,3 +21,6 @@ wandb/
 
 # course handout
 *.pdf
+
+# upload bundle
+*.zip
