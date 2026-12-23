@@ -54,17 +54,21 @@ def rq1(ppl_path: Path, figs: Path):
     if not pts:
         return
     xs = [p[0] * 100 for p in pts]
-    fig, ax1 = plt.subplots(figsize=(5, 3.4))
-    ax1.plot(xs, [p[1]["urdu"]["ppl"] for p in pts], "o-", c="tab:green", label="Urdu PPL")
-    ax1.set_xlabel("Urdu share of CPT tokens (%)")
-    ax1.set_ylabel("Urdu PPL", color="tab:green")
-    ax2 = ax1.twinx()
-    ax2.plot(xs, [p[1]["english"]["ppl"] for p in pts], "s-", c="tab:blue", label="English PPL")
-    ax2.set_ylabel("English PPL", color="tab:blue")
-    if BASE in ppl:
-        ax1.axhline(ppl[BASE]["urdu"]["ppl"], c="tab:green", ls="--", lw=0.8)
-        ax2.axhline(ppl[BASE]["english"]["ppl"], c="tab:blue", ls="--", lw=0.8)
-    ax1.set_title("RQ1: Urdu share vs. Urdu/English perplexity\n(dashed = base model)")
+    fig, axes = plt.subplots(1, 2, figsize=(7, 3.2))
+    for ax, lang, name, c, mk in [(axes[0], "urdu", "Urdu", "tab:green", "o-"), (axes[1], "english", "English", "tab:blue", "s-")]:
+        ys = [p[1][lang]["ppl"] for p in pts]
+        ax.plot(xs, ys, mk, c=c, label="after CPT")
+        for x, y in zip(xs, ys):
+            ax.annotate(f"{y:.2f}", (x, y), textcoords="offset points", xytext=(0, 6), ha="center", fontsize=8)
+        if BASE in ppl:
+            ax.axhline(ppl[BASE][lang]["ppl"], c="gray", ls="--", lw=1, label=f"base ({ppl[BASE][lang]['ppl']:.2f})")
+        ax.set_xticks(xs)
+        ax.set_xlabel("Urdu share of CPT tokens (%)")
+        ax.set_ylabel(f"{name} PPL")
+        ax.set_title(f"{name} perplexity")
+        ax.grid(alpha=0.3)
+        ax.legend(fontsize=8)
+    fig.suptitle("RQ1: effect of the Urdu share in CPT (lower is better)")
     fig.tight_layout()
     fig.savefig(figs / "rq1_ppl_vs_ratio.png", dpi=200)
     plt.close(fig)
