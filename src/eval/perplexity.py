@@ -48,13 +48,15 @@ def ppl_for_model(model_id: str, sets: dict[str, list[str]], seq_len: int, batch
                     ids[j, : len(w)] = torch.tensor(w)
                     mask[j, : len(w)] = 1
                 ids, mask = ids.to(device), mask.to(device)
-                logits = model(input_ids=ids, attention_mask=mask).logits.float()
-                logp = torch.log_softmax(logits[:, :-1], dim=-1)
-                tgt = ids[:, 1:]
-                tok_lp = logp.gather(-1, tgt.unsqueeze(-1)).squeeze(-1)
-                m = mask[:, 1:].bool()
-                nll -= tok_lp[m].sum().item()
-                n_tok += m.sum().item()
+                logits = model(input_ids=ids, attention_mask=mask).logits  # fp16 on GPU
+                # One row at a time in fp32: a whole batch of 152k-vocab fp32 logits does not fit on a T4.
+                for j in range(len(chunk)):
+                    n = int(mask[j].sum())
+                    nll += torch.nn.functional.cross_entropy(
+                        logits[j, : n - 1].float(), ids[j, 1:n], reduction="sum"
+                    ).item()
+                    n_tok += n - 1
+                del logits
         results[name] = {"ppl": math.exp(nll / max(1, n_tok)), "tokens": n_tok, "docs": len(texts)}
         print(f"  {name}: PPL={results[name]['ppl']:.2f} over {n_tok:,} tokens")
     del model
@@ -68,7 +70,7 @@ def main():
     ap.add_argument("--english-val", default="data/processed/english_val.jsonl")
     ap.add_argument("--max-docs", type=int, default=500)
     ap.add_argument("--seq-len", type=int, default=1024)
-    ap.add_argument("--batch-size", type=int, default=8)
+    ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--out", default="outputs/eval/ppl.json")
     args = ap.parse_args()
 
