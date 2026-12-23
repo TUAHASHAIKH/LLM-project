@@ -55,6 +55,18 @@ If a run dies with **CUDA out of memory**: in `configs/cpt.yaml` / `configs/sft.
 GPU quota is 30 h/week per account; the full run uses ~8 h of session time. A teammate's account can run it
 again if something breaks.
 
+## 5b. Alternative / backup: Google Colab (`notebooks/colab_runner.ipynb`)
+
+Same pipeline on one Colab GPU (A100/H100 recommended: real bf16, roughly 3-5x faster than Kaggle's T4s).
+1. Upload `urdu-corpus.zip` to your Google Drive (`MyDrive/`).
+2. colab.research.google.com → **File → Open notebook → GitHub** → `TUAHASHAIKH/LLM-project` → `notebooks/colab_runner.ipynb`.
+3. **Runtime → Change runtime type → A100 / H100.** 🔑 **Secrets** → add `HF_TOKEN`, switch on *Notebook access*.
+4. Check `HF_USER`, then **Runtime → Run all** and allow Drive access. Keep the tab open.
+5. Everything is written to `MyDrive/LLM-project-run/`. If Colab disconnects, just **Run all** again:
+   finished jobs are skipped and training resumes from its last checkpoint.
+6. At the end `MyDrive/LLM-project-run/results.zip` is the same file as Kaggle's. Models are pushed with a `-colab`
+   suffix (set `HF_SUFFIX = ""` to use the main names).
+
 ## 6. Judge + plots (on the laptop)
 1. Unzip `results.zip` into this project folder (it fills `outputs/`).
 2. Free Gemini key: aistudio.google.com → **Get API key**.

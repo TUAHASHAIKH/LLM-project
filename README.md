@@ -22,7 +22,7 @@ src/eval/         perplexity.py, generate.py, judge.py, make_plots.py
 src/utils/        push_to_hub.py, parallel.py (one job per GPU)
 app/demo.py       Gradio bilingual chat
 scripts/          run_all.sh (end-to-end on a GPU box), smoke_test.sh
-notebooks/        kaggle_runner.ipynb (2x T4, two jobs in parallel)
+notebooks/        kaggle_runner.ipynb (2x T4, two jobs in parallel), colab_runner.ipynb (1 GPU, Drive-backed, resumable)
 ```
 
 ## Quick start
@@ -54,7 +54,7 @@ python -m src.eval.make_plots
 python app/demo.py --model outputs/cpt70-sft/merged
 ```
 
-No local GPU? Use `notebooks/kaggle_runner.ipynb` on Kaggle (2× T4).
+No local GPU? Use `notebooks/kaggle_runner.ipynb` on Kaggle (2× T4) or `notebooks/colab_runner.ipynb` on Colab (A100/H100).
 
 ### Smoke test (CPU, no GPU)
 Runs every stage on a tiny sample to check the code works:
