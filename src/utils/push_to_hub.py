@@ -15,18 +15,31 @@ def main():
     ap.add_argument("--folder", required=True)
     ap.add_argument("--repo", required=True)
     ap.add_argument("--private", action="store_true")
+    ap.add_argument("--strict", action="store_true", help="exit with an error if the upload fails")
     args = ap.parse_args()
+
+    import time
 
     from huggingface_hub import HfApi
 
     api = HfApi()
-    api.create_repo(args.repo, private=args.private, exist_ok=True)
-    api.upload_folder(
-        folder_path=args.folder,
-        repo_id=args.repo,
-        ignore_patterns=["checkpoint-*", "*.pt", "optimizer*", "rng_state*"],
-    )
-    print(f"https://huggingface.co/{args.repo}")
+    for attempt in range(1, 4):
+        try:
+            api.create_repo(args.repo, private=args.private, exist_ok=True)
+            api.upload_folder(
+                folder_path=args.folder,
+                repo_id=args.repo,
+                ignore_patterns=["checkpoint-*", "*.pt", "optimizer*", "rng_state*"],
+            )
+            print(f"pushed -> https://huggingface.co/{args.repo}")
+            return
+        except Exception as e:  # network blip, bad token, wrong username...
+            print(f"[push] attempt {attempt} failed: {e}")
+            time.sleep(30)
+    # A failed upload must not kill a long training run: the model is still on disk / in the Output tab.
+    print(f"[push] WARNING: could not push {args.folder} to {args.repo}; upload it later by hand")
+    if args.strict:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
