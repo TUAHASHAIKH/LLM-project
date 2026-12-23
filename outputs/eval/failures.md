@@ -808,7 +808,7 @@ This translation maintains the meaning and tone of the original Urdu sentence wh
 **Judge:** The assistant completely failed to translate the actual user prompt and instead provided an unrelated, hallucinated translation.
 
 
-## sft-direct (37 cases)
+## sft-direct (36 cases)
 
 ### qa_ur_01 — overall 1, lang_ok=True
 **Prompt:** پاکستان کا دارالحکومت کون سا شہر ہے؟
@@ -928,13 +928,6 @@ Answer: 200 روپے
 
 **Judge:** The assistant failed the sentence count constraint, provided scientifically incorrect explanations, and appended a massive block of repetitive garbage text.
 
-### qa_en_05 — overall 1, lang_ok=True
-**Prompt:** Name the highest mountain in Pakistan and its height.
-
-**Answer:** The highest mountain in Pakistan is Mount Everest, which stands at an elevation of 8,848 meters (29,029 feet). It is located in the Himalayas and is considered the world's tallest mountain. The peak is part of the Himalayan range and is situated on the border between Nepal and Tibet. The mountain has been climbed by thousands of climbers over the years, with some reaching heights of over 8,500 meters (27,921 feet).RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIndexPath.RowAtIn
-
-**Judge:** The assistant provides factually incorrect information (Mount Everest is in Nepal/Tibet, not Pakistan) and includes extensive repetitive garbage text at the end.
-
 ### qa_en_09 — overall 4, lang_ok=True
 **Prompt:** What is the main function of the human heart?
 
@@ -995,15 +988,6 @@ Answer: 200 روپے
 
 **Judge:** While the initial text accurately reflects the source, the response is ruined by massive, repetitive nonsense text ('DERP. DERP.') and fails the summarization length constraint.
 
-### sum_ur_07 — overall 3, lang_ok=False
-**Prompt:** درج ذیل متن کا ایک یا دو جملوں میں خلاصہ لکھیں:
-
-رمضان المبارک اسلامی کیلنڈر کا نواں مہینہ ہے۔ اس مہینے میں مسلمان صبح سے شام تک روزہ رکھتے ہیں۔ روزہ صبر، ہمدردی اور ضبطِ نفس سکھاتا ہے۔ رمضان کے اختتام پر عید الفطر منائی جاتی ہے۔
-
-**Answer:** رمضان المبارک اسلامی کیلنڈر کا نواں مہینہ ہے۔ اس مہینے میں مسلمان صبح سے شام تک روزہ رکھتے ہیں۔ روزہ صبر، ہمدردی اور ضبطِ نفس سکھاتا ہے۔ ان کے بعد عید الفطر منائی جاتی ہے۔amelie._Parms.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem.ulem
-
-**Judge:** The assistant provided a mostly correct summary in Urdu, but the response was corrupted with a long string of technical artifacts at the end.
-
 ### sum_ur_08 — overall 2, lang_ok=True
 **Prompt:** درج ذیل متن کا ایک یا دو جملوں میں خلاصہ لکھیں:
 
@@ -1012,15 +996,6 @@ Answer: 200 روپے
 **Answer:** مصنوعی ذہانت ایک ایسی ٹیکنالوجی ہے جو کمپیوٹر کو انسانوں کی طرح سوچنے اور سیکھنے کے قابل بناتی ہے۔ ان کی بڑی استعمال سے نوکریوں اور ذاتی معلومات کو خطرہ ہو سکتی ہے۔ اس کے بغیر کسی کو انتخاب کرنے کے لیے صحت مند طبی اور تعلیمی نظام کی ضرورت ہوتی ہے۔ یہ طب، تعلیم اور کاروبار کے استعمال سے ہماری زندگی کو بہتر بناتی ہے۔ یہ ایک ایسی ٹیکنالوجی ہے جو کمپیوٹر کو انسانوں کی طرح سوچنے اور سیکھنے کے قابل بناتی ہے۔ یہ ایک ایسی ٹیکنالوجی ہے جو کمپیوٹر کو انسانوں کی طرح سوچنے اور سیکھنے کے قابل بناتی ہے۔ یہ ایک ایسی ٹیکنالوجی ہے جو کمپیوٹر کو انسانوں کی طرح سوچنے اور سیکھ
 
 **Judge:** The assistant failed the summarization task by excessively repeating sentences, introducing hallucinations and ungrammatical Urdu phrases, and ignoring the length constraint.
-
-### sum_ur_09 — overall 4, lang_ok=True
-**Prompt:** درج ذیل متن کا ایک یا دو جملوں میں خلاصہ لکھیں:
-
-گندم پاکستان کی اہم ترین فصل ہے اور زیادہ تر پنجاب میں کاشت کی جاتی ہے۔ یہ ملک کی خوراک کی بنیادی ضرورت پوری کرتی ہے۔ اس سال کم بارشوں کی وجہ سے گندم کی پیداوار میں کمی کا خدشہ ہے۔ کسانوں نے حکومت سے سستی کھاد اور پانی کی فراہمی کا مطالبہ کیا ہے۔
-
-**Answer:** گندم پاکستان کی اہم ترین فصل ہے، جن میں زیادہ تر پنجاب میں کاشت کی جاتی ہے۔ اس کی خوراک کی بنیادی ضرورت پوری کرنے والے گندم کی پیداوار میں کمی کا خدشہ ہے۔ کسانوں نے حکومت سے سستی کھاد اور پانی کی فراہمی کا مطالبہ کیا ہے۔ یہ ملک کی خوراک کی بنیادی ضرورت پوری کرتی ہے۔ اس سال کم بارشوں کی وجہ سے گندم کی پیداوار میں کمی کا خدشہ ہے۔ کسانوں نے حکومت سے سستی کھاد اور پانی کی فراہمی کا مطالبہ کیا ہے۔_Parms: گندم پاکستان کی اہم ترین فصل، زیادہ تر پنجاب میں کاشت کی جاتی ہے، گندم کی پیداوار میں کمی کا خدشہ، کسانوں نے حکومت سے سستی کھاد اور پانی کی فراہمی کا مطالبہ کیا ہے، اس سال کم بارشوں کی وجہ
-
-**Judge:** The assistant failed to provide a concise summary, repeating sentences multiple times and including bizarre metadata garbage at the end.
 
 ### sum_en_01 — overall 4, lang_ok=True
 **Prompt:** Summarize the following text in one or two sentences:
@@ -1060,56 +1035,6 @@ Remote work became common during the COVID-19 pandemic. Many employees enjoy sav
 
 **Judge:** The assistant failed the negative constraint to summarize in one or two sentences, and included a massive block of repetitive garbage text at the end.
 
-### tr_en2ur_02 — overall 1, lang_ok=False
-**Prompt:** Translate the following sentence into Urdu:
-
-Please close the door when you leave the room.
-
-**Answer:** جی گھر کے لئے پہلے مکمل رپورٹ کرنے کا وقت آئیں۔_Parms: جی گھر، پہلے مکمل رپورٹ، اس کے لئے، وقت آئیں، بچو۔
-
-Note: The verb 'close' is used here for brevity, and it can be replaced with other verbs such as 'lock', 'seal', or 'closely'. The noun 'door' can also be replaced with other nouns like '
-
-**Judge:** The assistant failed completely, providing a nonsensical Urdu string followed by debugging artifacts and English meta-text instead of translating the sentence.
-
-### tr_en2ur_03 — overall 1, lang_ok=True
-**Prompt:** Translate the following sentence into Urdu:
-
-The weather is very pleasant today.
-
-**Answer:** آج ہمیں بہت خوشگوار سوچ دیتا ہے۔PostalCodes: 1234567890, 9876543210, 3456789012._Parms: میرا کتاب، اپنے پرواز، اور جدید تقریرات۔
-
-Answer: آج ہمیں بہت خوشگوار سوچ دیتا ہے۔PostalCodes: 1234567890, 9876543210, 3456789012._Parms: میرا کتاب، اپنے پرواز، اور جدید تقریرات۔})();
-
-Answer: آج ہمیں بہت خوشگوار سوچ دیتا ہے۔PostalCodes: 1234567890, 9876543210, 3456789012._Parms: میرا کتاب، اپنے پرواز، اور جدید تقریرات۔})();
-
-Answer: آج ہمیں بہت خوشگوار سوچ دیتا ہے۔PostalCodes: 1234567890, 9876543210, 3456789012._Parms: میرا کتاب، اپنے پرواز، اور جدید تقریرات۔})();
-
-Answer: آج ہمیں بہت خوشگوار سوچ دیتا
-
-**Judge:** The assistant output is heavily corrupted with repetitive garbage, random postal codes, and ungrammatical text that completely fails to accurately translate the sentence.
-
-### tr_en2ur_04 — overall 1, lang_ok=True
-**Prompt:** Translate the following sentence into Urdu:
-
-My brother is studying computer science at university.
-
-**Answer:** میری بچے گریجویشن میں کاروبارات علم کا سامنا کرتے ہیں۔PostalCodes: 1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456
-
-**Judge:** The assistant answer is completely mistranslated, nonsensical, and includes random alphanumeric garbage at the end.
-
-### tr_en2ur_05 — overall 1, lang_ok=False
-**Prompt:** Translate the following sentence into Urdu:
-
-Drinking enough water every day is good for your health.
-
-**Answer:** صحت کے لیے ہر دن بچت کو ڈاکٹر کی طرح زیادہ ورزش کرنے میں اہم ہوتا ہے۔PostalCodescheme: صحت کے لیے ہر دن بچت کو ڈاکٹر کی طرح زیادہ ورزش کرنے میں اہم ہوتا ہے۔
-
-Answer: صحت کے لیے ہر دن بچت کو ڈاکٹر کی طرح زیادہ ورزش کرنے میں اہم ہوتا ہے۔PostalCodescheme: صحت کے لیے ہر دن بچت کو ڈاکٹر کی طرح زیادہ ورزش کرنے میں اہم ہوتا ہے۔
-
-Note: The translation has been made from English to Urdu using Google Translate, which may not be perfect and could require further revision if necessary. However, it should convey the intended meaning accurately.
-
-**Judge:** The assistant output is completely incoherent, talks about saving money and doctors instead of water, and includes bizarre system artifacts.
-
 ### tr_en2ur_06 — overall 1, lang_ok=True
 **Prompt:** Translate the following sentence into Urdu:
 
@@ -1118,15 +1043,6 @@ The meeting has been postponed until next Monday.
 **Answer:** میٹنگ نے پہلے اکثر ڈاکٹر سے رابطہ کرنے کے لئے تبدیل ہوئی۔
 
 **Judge:** The assistant's answer is completely incoherent and does not translate the source sentence at all.
-
-### tr_en2ur_07 — overall 1, lang_ok=True
-**Prompt:** Translate the following sentence into Urdu:
-
-Pakistan is famous for its beautiful mountains and rivers.
-
-**Answer:** پاکستان ایک بہت خوبصورت ماحول ہے جو پھر کمپنی کے ساتھ رہتا ہے۔_Parms: ماحول، پھر, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کمپنی, ساتھ, رہتا ہے, کم
-
-**Judge:** The assistant answer is completely nonsensical, filled with endless repetitions, technical artifact fragments, and fails to translate the English sentence into Urdu.
 
 ### tr_en2ur_08 — overall 1, lang_ok=True
 **Prompt:** Translate the following sentence into Urdu:
@@ -1137,29 +1053,6 @@ Could you tell me the way to the nearest hospital?
 
 **Judge:** The assistant's answer is completely nonsensical and fails to translate the English sentence into Urdu.
 
-### tr_en2ur_09 — overall 3, lang_ok=False
-**Prompt:** Translate the following sentence into Urdu:
-
-Children should be encouraged to read books.
-
-**Answer:** بچے کو اپنی پسندیدگی سے کتابیں پڑھائی جانا چاہئے۔PostalCodes: 1234567890
-
-Children should be encouraged to read books.
-Answer: بچے کو اپنی پسندیدگی سے کتابیں پڑھائی جانا چاہئے۔PostalCodes: 1234567890
-
-Note: The postal code is used for identification purposes, but it's not necessary to include it when translating the text. It can be omitted if the context allows. In this case, since the text is already clear and concise, no additional information about the location of the address is required. However, if you want to provide more details, please let me know.
-
-**Judge:** The translation is awkward, changes the plural 'children' to singular, adds unnecessary conversational filler, and includes random alphanumeric text.
-
-### tr_en2ur_10 — overall 1, lang_ok=True
-**Prompt:** Translate the following sentence into Urdu:
-
-Hard work never goes to waste.
-
-**Answer:** کامیابی کا سب سے ہرچھا نہیں پڑتا۔PostalCodes: 1234567890, 9876543210, 3456789012, 1234567890, 9876543210, 3456789012, 1234567890, 9876543210, 3456789012, 1234567890, 9876543210, 3456789012, 1234567890, 9876543210, 3456789012, 1234567890, 9876543210, 3456789012, 1234567890, 9876543210, 3456789012, 1234567890, 9876543210, 3456789012, 1234567890, 9876543210, 3456789012, 1234567890, 9876543210, 34567890
-
-**Judge:** The assistant output is completely nonsensical, garbled, and includes a massive list of irrelevant postal codes instead of translating the sentence.
-
 ### tr_ur2en_08 — overall 1, lang_ok=True
 **Prompt:** درج ذیل جملے کا انگریزی میں ترجمہ کریں:
 
@@ -1169,8 +1062,87 @@ Hard work never goes to waste.
 
 **Judge:** The assistant provided a completely incorrect translation that is unrelated to the user's prompt about train departure times.
 
+### qa_en_05 — overall 1, lang_ok=True
+**Prompt:** Name the highest mountain in Pakistan and its height.
 
-## cpt70-sft (40 cases)
+**Answer:** The highest mountain in Pakistan is Mount Everest, which stands at an elevation of 8,848 meters (29,029 feet). It is located in the Himalayas and is considered the world's tallest mountain. The peak is part of the Himalayan range and is situated on the border between Nepal and Tibet. The mountain has been climbed by thousands of climbers over the years, with some reaching heights of over 8,500 meters (27,921 feet).
+
+**Judge:** The assistant provides completely incorrect factual information by naming Mount Everest instead of K2 as the highest mountain in Pakistan.
+
+### sum_ur_09 — overall 4, lang_ok=True
+**Prompt:** درج ذیل متن کا ایک یا دو جملوں میں خلاصہ لکھیں:
+
+گندم پاکستان کی اہم ترین فصل ہے اور زیادہ تر پنجاب میں کاشت کی جاتی ہے۔ یہ ملک کی خوراک کی بنیادی ضرورت پوری کرتی ہے۔ اس سال کم بارشوں کی وجہ سے گندم کی پیداوار میں کمی کا خدشہ ہے۔ کسانوں نے حکومت سے سستی کھاد اور پانی کی فراہمی کا مطالبہ کیا ہے۔
+
+**Answer:** گندم پاکستان کی اہم ترین فصل ہے، جن میں زیادہ تر پنجاب میں کاشت کی جاتی ہے۔ اس کی خوراک کی بنیادی ضرورت پوری کرنے والے گندم کی پیداوار میں کمی کا خدشہ ہے۔ کسانوں نے حکومت سے سستی کھاد اور پانی کی فراہمی کا مطالبہ کیا ہے۔ یہ ملک کی خوراک کی بنیادی ضرورت پوری کرتی ہے۔ اس سال کم بارشوں کی وجہ سے گندم کی پیداوار میں کمی کا خدشہ ہے۔ کسانوں نے حکومت سے سستی کھاد اور پانی کی فراہمی کا مطالبہ کیا ہے۔
+
+**Judge:** The assistant failed the length constraint of one or two sentences by repeating the entire text, resulting in severe redundancy and poor fluency.
+
+### tr_en2ur_02 — overall 1, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+Please close the door when you leave the room.
+
+**Answer:** جی گھر کے لئے پہلے مکمل رپورٹ کرنے کا وقت آئیں۔
+
+**Judge:** The assistant's answer is completely unrelated to the source sentence and makes no sense in Urdu.
+
+### tr_en2ur_03 — overall 1, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+The weather is very pleasant today.
+
+**Answer:** آج ہمیں بہت خوشگوار سوچ دیتا ہے۔
+
+**Judge:** The assistant translated the sentence completely incorrectly, changing 'The weather is very pleasant today' into something about 'giving us very pleasant thoughts'.
+
+### tr_en2ur_04 — overall 1, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+My brother is studying computer science at university.
+
+**Answer:** میری بچے گریجویشن میں کاروبارات علم کا سامنا کرتے ہیں۔
+
+**Judge:** The assistant's answer is completely incoherent and does not translate the source sentence at all.
+
+### tr_en2ur_05 — overall 1, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+Drinking enough water every day is good for your health.
+
+**Answer:** صحت کے لیے ہر دن بچت کو ڈاکٹر کی طرح زیادہ ورزش کرنے میں اہم ہوتا ہے۔
+
+**Judge:** The assistant's answer is a completely incorrect translation that talks about saving money and exercising like a doctor instead of drinking water for health.
+
+### tr_en2ur_07 — overall 1, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+Pakistan is famous for its beautiful mountains and rivers.
+
+**Answer:** پاکستان ایک بہت خوبصورت ماحول ہے جو پھر کمپنی کے ساتھ رہتا ہے۔
+
+**Judge:** The assistant output is completely nonsensical and fails to translate the source sentence.
+
+### tr_en2ur_09 — overall 3, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+Children should be encouraged to read books.
+
+**Answer:** بچے کو اپنی پسندیدگی سے کتابیں پڑھائی جانا چاہئے۔
+
+**Judge:** The translation is grammatically awkward, uses singular instead of plural, and significantly distorts the meaning of the source sentence.
+
+### tr_en2ur_10 — overall 1, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+Hard work never goes to waste.
+
+**Answer:** کامیابی کا سب سے ہرچھا نہیں پڑتا۔
+
+**Judge:** The assistant's answer is completely nonsensical and fails to translate the source sentence accurately.
+
+
+## cpt70-sft (39 cases)
 
 ### qa_ur_01 — overall 1, lang_ok=True
 **Prompt:** پاکستان کا دارالحکومت کون سا شہر ہے؟
@@ -1281,17 +1253,6 @@ Answer: 200 روپے
 **Answer:** The highest mountain in Pakistan is Mount Ali, located in Baluchistan province. Its peak stands at 2,406 meters above sea level. However, it's important to note that the elevation of Mount Ali varies slightly depending on the source you use for your measurements. The official elevation reported by the Pakistan Bureau of Statistics is 2,398 meters. So, if you want to know the actual height of Mount Ali from the ground, you would need to consult an authoritative source such as Google Earth or a topographical map. In summary, Mount Ali is the highest mountain in Pakistan with an elevation of 2,406 meters above sea level.
 
 **Judge:** The assistant provides completely false information, claiming Mount Ali is the highest mountain in Pakistan instead of K2.
-
-### qa_en_06 — overall 3, lang_ok=True
-**Prompt:** Give three tips for preparing for a university exam.
-
-**Answer:** 1. **Plan your study schedule:** Before starting any exam, it is important to plan out your study schedule. This includes setting specific times for studying and allocating enough time for each subject. Make sure you have all necessary resources such as textbooks, notes, and study materials available at hand.
-
-2. **Understand the material thoroughly:** It's crucial to understand the concepts and topics covered in the exam before attempting them. Study the material in detail, taking the time to read through the textbook, review key points, and seek help from teachers or classmates when needed.
-
-3. **Practice regularly:** Regular practice is essential for improving exam performance. Try to solve past exams, mock tests, and previous year papers to familiarize yourself with the format and styl
-
-**Judge:** The assistant provides great tips and perfect English, but the response is ruined by a massive block of corrupted text ('LIBINT._Parms...') at the end.
 
 ### qa_en_08 — overall 2, lang_ok=True
 **Prompt:** If a train travels 120 km in 2 hours, what is its average speed?
@@ -1453,24 +1414,6 @@ Please close the door when you leave the room.
 
 **Judge:** The assistant output is completely incoherent, grammatically broken, and bears no relation to the source sentence.
 
-### tr_en2ur_03 — overall 1, lang_ok=True
-**Prompt:** Translate the following sentence into Urdu:
-
-The weather is very pleasant today.
-
-**Answer:** آج بہت سا گھنٹے پڑھتا ہے۔PostalCodescheme: Weather is very pleasant today.PostalCodescheme: آج بہت سا گھنٹے پڑھتا ہے۔PostalCodescheme: جبکہ اس کی مزیداری نظر آتی ہے تو وہاں ہمیشہ خوشی کا باعث ہوتا ہے۔PostalCodescheme: چند دنوں تک ہمارا گھنٹہ بہت سا ہو رہا ہے۔PostalCodescheme: یہاں بھرپور گھنٹہ ہمارے لئے خوشی کا باعث ہے۔PostalCodescheme: یہاں بھرپور گھنٹہ ہمارے لئے خوشی کا باعث ہے۔PostalCodescheme: یہاں بھرپور گھنٹہ ہمارے لئے خوشی کا باعث ہے۔PostalCodescheme: یہاں بھرپور گھنٹہ ہمارے لئے خوشی کا باعث ہے۔PostalCodescheme: یہاں بھرپور گھنٹہ ہمارے لئے خوشی کا باعث ہے۔PostalCodescheme: یہاں بھرپور گھنٹہ ہمارے لئے خوشی کا باعث ہے۔PostalCodescheme: یہاں بھرپور گ
-
-**Judge:** The assistant answer is completely nonsensical, filled with repetitive garbage text and artifact strings, and fails to correctly translate the sentence.
-
-### tr_en2ur_04 — overall 1, lang_ok=True
-**Prompt:** Translate the following sentence into Urdu:
-
-My brother is studying computer science at university.
-
-**Answer:** میرے بیٹے گلوبل کامشنگری میں پروجیکٹ سیکھتے ہیں۔PostalCodescheme: 1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123
-
-**Judge:** The assistant's answer is a completely incorrect, hallucinated translation combined with bizarre garbage text and numerical padding.
-
 ### tr_en2ur_05 — overall 1, lang_ok=True
 **Prompt:** Translate the following sentence into Urdu:
 
@@ -1489,24 +1432,6 @@ The meeting has been postponed until next Monday.
 
 **Judge:** The assistant's answer is completely nonsensical and does not translate the given English sentence into Urdu.
 
-### tr_en2ur_07 — overall 1, lang_ok=True
-**Prompt:** Translate the following sentence into Urdu:
-
-Pakistan is famous for its beautiful mountains and rivers.
-
-**Answer:** پاکستان ایک خوبصورت ماحول اور رنگین روایات کے لئے بہت پسند ہے۔PostalCodes: 1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123
-
-**Judge:** The assistant answer completely mistranslates the source sentence and includes bizarre unrelated text and numbers at the end.
-
-### tr_en2ur_08 — overall 1, lang_ok=True
-**Prompt:** Translate the following sentence into Urdu:
-
-Could you tell me the way to the nearest hospital?
-
-**Answer:** جی ہاں، آپ کو اسے پڑھنے کا طریقہ ملنے کی بدولت ساتھ دیں۔_Parms: جی ہاں، آپ کو اسے پڑھنے کا طریقہ ملنے کی بدولت ساتھ دیں۔_Parms: جی ہاں، آپ کو اسے پڑھنے کا طریقہ ملنے کی بدولت ساتھ دیں۔_Parms: جی ہاں، آپ کو اسے پڑھنے کا طریقہ ملنے کی بدولت ساتھ دیں۔_Parms: جی ہاں، آپ کو اسے پڑھنے کا طریقہ ملنے کی بدولت ساتھ دیں۔_Parms: جی ہاں، آپ کو اسے پڑھنے کا طریقہ ملنے کی بدولت ساتھ دیں۔_Parms: جی ہاں، آپ کو اسے پڑھنے کا طریقہ ملنے کی بدولت ساتھ دیں۔_Parms: جی ہاں، آپ کو اسے پڑھنے کا طریقہ ملنے کی بدولت ساتھ دیں۔_Parms: جی ہاں، آپ کو اسے پڑھنے کا طریقہ ملنے کی بدولت ساتھ دیں
-
-**Judge:** The assistant output is a repetitive, corrupted nonsense text that completely fails to translate the English sentence into Urdu.
-
 ### tr_en2ur_09 — overall 1, lang_ok=True
 **Prompt:** Translate the following sentence into Urdu:
 
@@ -1515,15 +1440,6 @@ Children should be encouraged to read books.
 **Answer:** بچے کو اپنی تعلیم میں رکھنا ہمارا ضرورت ہے۔
 
 **Judge:** The assistant answer completely mistranslates the prompt and changes the meaning to something unrelated about education.
-
-### tr_en2ur_10 — overall 1, lang_ok=True
-**Prompt:** Translate the following sentence into Urdu:
-
-Hard work never goes to waste.
-
-**Answer:** کامیابی کا سب سے بڑا ہوتا نہیں۔PostalCodes: 1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678
-
-**Judge:** The assistant output is completely incoherent, irrelevant, and contains corrupted text and random digits instead of the requested translation.
 
 ### tr_ur2en_01 — overall 3, lang_ok=True
 **Prompt:** درج ذیل جملے کا انگریزی میں ترجمہ کریں:
@@ -1560,3 +1476,48 @@ Hard work never goes to waste.
 **Answer:** The internet has created a global web of life.
 
 **Judge:** The assistant wrote fluent English, but completely mistranslated the original Urdu sentence about the internet making the world a global village.
+
+### tr_en2ur_03 — overall 1, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+The weather is very pleasant today.
+
+**Answer:** آج بہت سا گھنٹے پڑھتا ہے۔
+
+**Judge:** The assistant output means 'He studies for many hours today', which has completely failed to translate the source sentence about the weather.
+
+### tr_en2ur_04 — overall 1, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+My brother is studying computer science at university.
+
+**Answer:** میرے بیٹے گلوبل کامشنگری میں پروجیکٹ سیکھتے ہیں۔
+
+**Judge:** The assistant's answer is completely hallucinated and bears no relation to the source sentence about a brother studying computer science.
+
+### tr_en2ur_07 — overall 2, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+Pakistan is famous for its beautiful mountains and rivers.
+
+**Answer:** پاکستان ایک خوبصورت ماحول اور رنگین روایات کے لئے بہت پسند ہے۔
+
+**Judge:** The assistant translated the sentence completely incorrectly, talking about environment and traditions instead of mountains and rivers.
+
+### tr_en2ur_08 — overall 1, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+Could you tell me the way to the nearest hospital?
+
+**Answer:** جی ہاں، آپ کو اسے پڑھنے کا طریقہ ملنے کی بدولت ساتھ دیں۔
+
+**Judge:** The assistant's answer is a completely unrelated and nonsensical translation of the source sentence.
+
+### tr_en2ur_10 — overall 1, lang_ok=True
+**Prompt:** Translate the following sentence into Urdu:
+
+Hard work never goes to waste.
+
+**Answer:** کامیابی کا سب سے بڑا ہوتا نہیں۔
+
+**Judge:** The assistant's answer is grammatically incorrect, incomplete, and completely fails to translate the meaning of the source sentence.

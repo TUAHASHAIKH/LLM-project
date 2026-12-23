@@ -2,15 +2,12 @@
 % or on Overleaf: Menu -> Compiler -> XeLaTeX.
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[margin=2.3cm]{geometry}
-\usepackage{fontspec}
-\usepackage{polyglossia}
-\setmainlanguage{english}
-\setotherlanguage{urdu}
-\setmainfont{TeX Gyre Termes}
-\newfontfamily\urdufont[Script=Arabic,Scale=1.05]{Amiri-Regular.ttf}
-\usepackage{microtype}
+\usepackage[margin=2.1cm]{geometry}
 \usepackage{amsmath}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{microtype}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{graphicx}
@@ -19,9 +16,18 @@
 \usepackage{xcolor}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+% polyglossia loads bidi, which must come after every other package
+\usepackage{polyglossia}
+\setmainlanguage{english}
+\setotherlanguage{urdu}
+\newfontfamily\urdufont{Amiri}[Script=Arabic,Scale=1.05,Extension=.ttf,
+  UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Slanted,BoldItalicFont=*-BoldSlanted]
 \graphicspath{{figures/}}
 \captionsetup{font=small,labelfont=bf}
-\setlength{\parskip}{0.25em}
+\setlength{\parskip}{0.2em}
+\setlength{\bibsep}{1.5pt}
+\renewcommand{\bibfont}{\small}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 
 \newcommand{\ur}[1]{\texturdu{#1}}
 
@@ -45,9 +51,8 @@ T4 GPU. We study two questions. (RQ1) Holding the CPT budget fixed at 15M tokens
 Urdu share from 50\% to 90\% lowers held-out Urdu perplexity from 6.12 to 5.53 but raises
 English perplexity from 11.56 to 12.33; with replay, English perplexity stays below the base
 model (13.04) at every ratio. (RQ2) CPT before SFT gives a much better Urdu language model than
-SFT alone (perplexity 6.45 vs.\ 9.65) and answers in the requested language more often (98\%
-vs.\ 90\%), but an LLM judge rates the two chat models almost equally (4.18 vs.\ 4.17 out of
-10). Both clearly beat the official Qwen2.5-0.5B-Instruct on Urdu prompts. We also document a
+SFT alone (perplexity 6.45 vs.\ 9.65), but an LLM judge rates the two chat models almost
+equally (4.30 vs.\ 4.23 out of 10). Both clearly beat the official Qwen2.5-0.5B-Instruct on Urdu prompts. We also document a
 practical failure: because the base model's \texttt{<|im\_end|>} embedding is untrained and
 LoRA leaves embeddings frozen, the fine-tuned models often fail to stop and emit rare junk
 tokens. Code, data statistics and all four models are released.
@@ -59,8 +64,7 @@ Urdu has more than 230 million speakers, yet it is a small fraction of the data 
 language models are trained on. Small models suffer most: Qwen2.5-0.5B \citep{qwen25} reads
 Urdu, but its instruction-tuned release answers Urdu questions with broken or invented text
 (Section~\ref{sec:failures}). Models of this size matter because they run on a laptop CPU or a
-free notebook GPU, which is the hardware most students and small Pakistani organisations
-actually have.
+free notebook GPU.
 
 The standard recipe for adding a language is to keep pre-training on that language and then
 instruction-tune \citep{gururangan2020dont,cui2023chinese}. Continued pre-training on a new
@@ -113,7 +117,7 @@ mojibake repair, strips HTML, URLs and e-mail addresses, maps Arabic look-alike 
 (\ur{ي ك ه}) to their Urdu forms (\ur{ی ک ہ}), drops lines shorter than 15 characters or with
 less than 50\% Urdu-script letters, drops documents shorter than 200 characters or under 70\%
 Urdu script, and removes exact duplicates and near-duplicates (MinHash over word 5-grams,
-Jaccard $\geq 0.8$, \citealp{broder1997resemblance}). Table~\ref{tab:cleaning} shows what each
+Jaccard $\geq 0.8$) \citep{broder1997resemblance}. Table~\ref{tab:cleaning} shows what each
 step removed. The sample was already fairly clean: short fragments were the main loss, and
 near-duplicates were rare. The Assignment-1 validation split (5,330 documents) never enters
 training; its first 1,000 documents form our held-out Urdu set (569k tokens).
@@ -245,11 +249,11 @@ keeps decreasing through the second epoch in both runs, so neither overfits.
 
 \begin{figure}[t]
 \centering
-\begin{subfigure}{0.48\linewidth}
+\begin{subfigure}{0.42\linewidth}
   \includegraphics[width=\linewidth]{loss_cpt-u70.png}
   \caption{CPT, 70\% Urdu}
-\end{subfigure}\hfill
-\begin{subfigure}{0.48\linewidth}
+\end{subfigure}\hspace{0.05\linewidth}
+\begin{subfigure}{0.42\linewidth}
   \includegraphics[width=\linewidth]{loss_cpt70-sft.png}
   \caption{SFT on the CPT model}
 \end{subfigure}
@@ -283,7 +287,7 @@ CPT u70 $\to$ SFT & 6.45 & 12.71 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.82\linewidth]{rq1_ppl_vs_ratio.png}
+\includegraphics[width=0.7\linewidth]{rq1_ppl_vs_ratio.png}
 \caption{Effect of the Urdu share of a fixed 15M-token CPT budget. Dashed: base model.}
 \label{fig:rq1}
 \end{figure}
@@ -319,25 +323,25 @@ Model & Overall & Urdu & English & QA & Summ. & En$\to$Ur & Ur$\to$En & language
 \midrule
 Base & 3.48 & 1.93 & 5.03 & 3.75 & \textbf{5.70} & 1.0 & 1.0 & 70\% \\
 Instruct & 3.35 & 1.13 & \textbf{5.57} & \textbf{4.15} & 4.90 & 1.0 & 1.0 & 82\% \\
-Direct SFT & 4.17 & \textbf{4.20} & 4.13 & 3.30 & 4.50 & 1.7 & \textbf{7.7} & 90\% \\
-CPT$\to$SFT & \textbf{4.18} & 3.83 & 4.53 & 3.55 & 4.65 & 1.7 & 7.0 & \textbf{98\%} \\
+Direct SFT & 4.23 & \textbf{4.33} & 4.13 & 3.30 & 4.70 & 1.7 & \textbf{7.7} & 97\% \\
+CPT$\to$SFT & \textbf{4.30} & 3.83 & 4.77 & 3.85 & 4.65 & \textbf{1.8} & 7.0 & \textbf{98\%} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 On perplexity the answer is clear. With identical SFT, starting from the CPT model gives Urdu
 perplexity 6.45 against 9.65, and also better English (12.71 vs.\ 13.92). SFT itself raises
-perplexity on raw text for both models, which is expected: it moves the model toward the
-chat format and away from free-running web prose.
+raw-text perplexity in both cases, as it moves the model toward the chat format.
 
 The judge tells a more cautious story (Table~\ref{tab:judge}). Both SFT models beat both Qwen
 baselines overall, and by a wide margin on Urdu prompts (about 4 against 1--2) and on
 Urdu$\to$English translation, where the baselines either copy the source or answer in the wrong
-language. Between the two SFT models, however, the mean scores are almost identical (4.18 vs.\
-4.17). Compared prompt by prompt, CPT$\to$SFT wins 16, ties 29 and loses 15. CPT$\to$SFT is better
-on English prompts and answers in the requested language 98\% of the time against 90\% for
-direct SFT, while direct SFT scores slightly higher on Urdu prompts, mostly through Urdu
-summarisation and Urdu$\to$English translation. With ten prompts per cell, differences below
+language. Between the two SFT models, however, the mean scores are almost identical (4.30 vs.\
+4.23). Compared prompt by prompt, CPT$\to$SFT wins 17, ties 28 and loses 15. CPT$\to$SFT is better
+on English prompts (4.77 vs.\ 4.13), mainly English summarisation, and on QA, while direct SFT
+scores higher on Urdu prompts (4.33 vs.\ 3.83) through Urdu summarisation and
+Urdu$\to$English translation. Both answer in the requested language almost always (98\% and
+97\%). With ten prompts per cell, differences below
 about one point are within noise.
 
 Our reading is that CPT clearly improved the model's Urdu \emph{language modelling}, but at
@@ -349,12 +353,35 @@ price our models pay for spending half of their small SFT budget on Urdu.
 \section{Failure analysis}
 \label{sec:failures}
 
-We read all 240 judged answers. Four patterns cover most low scores.
+We read all 240 judged answers. Four patterns cover most low scores; Table~\ref{tab:examples}
+shows typical cases.
+
+\begin{table}[t]
+\centering\small
+\caption{Typical answers of CPT$\to$SFT with their judge scores (1--10). Glosses are ours.}
+\label{tab:examples}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{0.22\linewidth}p{0.3\linewidth}cp{0.32\linewidth}}
+\toprule
+Prompt & Model answer & Score & English gloss \\
+\midrule
+\begin{urdu}پاکستان کا دارالحکومت کون سا شہر ہے؟\end{urdu} &
+\begin{urdu}پاکستان کا دارالحکومت بھارت کی شہر سندھ ہے۔\end{urdu} & 1 &
+\emph{Q: What is the capital of Pakistan?} A: ``The capital of Pakistan is the Indian city of Sindh.'' \\
+\begin{urdu}قائداعظم کب اور کہاں پیدا ہوئے؟\end{urdu} &
+\begin{urdu}قائد العزم محمد علی جناح 1876 میں پیدا ہوئے۔\end{urdu} & 7 &
+\emph{Q: When and where was Jinnah born?} A: right year (1876), no place, name misspelt. \\
+Into Urdu: \emph{Drinking enough water every day is good for your health.} &
+\begin{urdu}صحت کے لئے ہر دن بچپن سے زیادہ نیند کا مطلب ہے۔\end{urdu} & 1 &
+A: ``For health, every day means more sleep than childhood.'' \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{Hallucinated facts in Urdu.} Urdu QA is weak for every model (at most 2.3/10). Asked for
-the capital of Pakistan in Urdu, CPT$\to$SFT answers \ur{پاکستان کا دارالحکومت بھارت کی شہر سندھ ہے}
-(``the capital of Pakistan is the Indian city of Sindh''), while the same model answers the
-English question correctly with Islamabad. The Urdu text is fluent, which suggests CPT taught the
+the capital of Pakistan in Urdu, CPT$\to$SFT names an ``Indian city of Sindh''
+(Table~\ref{tab:examples}, row~1), while the same model answers the English question
+correctly with Islamabad. The Urdu text is fluent, which suggests CPT taught the
 language more than the facts: 15M tokens are not enough to move knowledge the model holds in
 English into Urdu.
 
@@ -364,14 +391,12 @@ base model copies Urdu paragraphs too, but it summarises English ones well (7.6/
 why it has the best summarisation score overall.
 
 \textbf{Weak English$\to$Urdu translation.} Translation into English works (7--7.7/10), but
-translation into Urdu fails for every model (at most 1.7/10). The outputs are fluent Urdu with
-the wrong meaning: \emph{``Drinking enough water every day is good for your health''} becomes
-\ur{صحت کے لئے ہر دن بچپن سے زیادہ نیند کا مطلب ہے} (roughly ``for health, every day means more
-sleep than childhood''). Producing Urdu from an English source is clearly the harder direction for
+translation into Urdu fails for every model (at most 1.8/10). The outputs are fluent Urdu with
+the wrong meaning (Table~\ref{tab:examples}, row~3). Producing Urdu from an English source is clearly the harder direction for
 a model this small.
 
 \textbf{Not stopping.} Before post-processing, 43 of 60 CPT$\to$SFT answers and 41 of 60 direct-SFT
-answers ran past their end into junk such as Korean syllables (\texttt{핮}), rare CJK characters
+answers ran past their end into junk such as Korean syllables (e.g.\ U+D56E), rare CJK characters
 or code-like tokens (\texttt{FilterWhere}, \texttt{\_Parms}, \texttt{PostalCodes}). We traced
 this to the stop token. In the base model the embedding of \texttt{<|im\_end|>} is one of a large
 group of almost identical, low-norm vectors that belong to tokens never seen in training, a known
@@ -396,15 +421,21 @@ perplexity and answer quality in RQ2 to close with larger models, but we have no
 \section{Conclusion}
 
 Two LoRA stages on free hardware turn Qwen2.5-0.5B into a bilingual assistant that is clearly
-better than the official Instruct model on Urdu prompts and that answers in the right language
-98\% of the time. For the Urdu share of CPT we find a smooth trade-off with diminishing returns,
+better than the official Instruct model on Urdu prompts and that answers in the requested
+language 98\% of the time. For the Urdu share of CPT we find a smooth trade-off with diminishing returns,
 and with English replay no measurable forgetting on in-domain English text. CPT before SFT
 lowers the assistant's Urdu perplexity by a third (9.65 to 6.45), but at this scale it does not
 yet produce better judged answers than SFT alone; knowledge and instruction following, not fluency, are the
-bottleneck. The code is at \url{https://github.com/TUAHASHAIKH/LLM-project}, and the models are
-on the Hugging Face Hub under \texttt{tuahashaikh/qwen2.5-0.5b-urdu-cpt},
-\texttt{-urdu-en-chat}, \texttt{-urdu-en-chat-lora} and \texttt{-urdu-en-sft-direct}, with a
-Gradio demo in \texttt{app/demo.py}.
+bottleneck.
+
+\paragraph{Resources.} Code, data statistics, generations and judge scores are at
+\url{https://github.com/TUAHASHAIKH/LLM-project}, with a Gradio demo in \texttt{app/demo.py}.
+Models (Hugging Face Hub, user \texttt{tuahashaikh}):
+\begin{itemize}\setlength{\itemsep}{0pt}\small
+  \item \texttt{qwen2.5-0.5b-urdu-cpt}: CPT model, 70\% Urdu
+  \item \texttt{qwen2.5-0.5b-urdu-en-chat}: final assistant (CPT$\to$SFT, merged); \texttt{-lora}: its SFT adapter
+  \item \texttt{qwen2.5-0.5b-urdu-en-sft-direct}: direct-SFT control
+\end{itemize}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
