@@ -14,7 +14,7 @@ judge:
   # backend: openai  -> any OpenAI-compatible endpoint (OpenAI, Gemini, Groq, OpenRouter, ...)
   # backend: anthropic
   backend: openai
-  model: gemini-2.5-flash
+  model: gemini-3.5-flash-lite
   base_url: https://generativelanguage.googleapis.com/v1beta/openai/
   api_key_env: JUDGE_API_KEY
   temperature: 0.0
