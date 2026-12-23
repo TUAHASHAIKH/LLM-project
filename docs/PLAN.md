@@ -25,7 +25,7 @@ Required evaluation:
 Our laptops have **no NVIDIA GPU** (16 GB RAM, CPU only). So:
 - Data prep, prompt curation, judging, report writing → local machine.
 - All training + generation → **Kaggle (2×T4, 30 h/week free)** or **Google Colab (T4)**.
-  Use `notebooks/kaggle_colab_runner.ipynb`, which clones this repo and calls the scripts.
+  Use `notebooks/kaggle_runner.ipynb`, which clones this repo and calls the scripts.
 - T4 has **no bf16** → we train in fp16 with LoRA (full FT of 0.5B in fp16 is unstable).
 - Each team member can use their own Kaggle account in parallel for ablation runs.
 

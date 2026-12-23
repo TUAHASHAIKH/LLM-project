@@ -3,6 +3,10 @@
 ## CPT corpus
 
 ### Urdu (Assignment 1)
+`src/data/import_assignment.py` reads Assignment-1 `data/train.txt` / `val.txt` (docs separated by `<|endoftext|>`),
+keeps a uniform random 200 MB sample of train (76,310 docs) and uses val.txt as the held-out Urdu set.
+After `clean_urdu.py`: 66,368 docs, 110M characters ≈ 72M Qwen tokens (1.52 chars/token).
+
 Put raw files in `data/raw/urdu/`. Supported: `.txt` (one doc per file, or one per blank-line-separated block with `--split-paragraphs`), `.jsonl` (field `text`), `.csv` (column `text`).
 Raw data is **git-ignored**. For GPU notebooks, upload it as a private Kaggle dataset or private HF dataset.
 

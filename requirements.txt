@@ -1,10 +1,12 @@
-# torch: install the build matching your CUDA (Kaggle/Colab already have it)
-torch>=2.2
-transformers>=4.56
-datasets>=3.0
-peft>=0.13
-trl>=0.12
-accelerate>=1.0
+# Versions pinned to the ones the smoke test passed with (scripts/smoke_test.sh).
+# torch is not pinned: Kaggle/Colab ship a CUDA build already; locally install a matching one.
+torch>=2.4
+transformers==5.27.1
+datasets==5.2.0
+peft==0.22.0
+trl==1.20.0
+accelerate==1.16.0
+huggingface_hub==2.8.0
 pyyaml
 regex
 ftfy
@@ -12,7 +14,6 @@ datasketch
 tqdm
 matplotlib
 pandas
-gradio>=4.40
-openai>=1.40        # judge via any OpenAI-compatible API (Gemini, Groq, OpenAI, ...)
-anthropic>=0.40     # optional judge backend
-huggingface_hub
+gradio>=5.0          # demo only
+openai>=1.40         # judge via any OpenAI-compatible API (Gemini, Groq, OpenAI, ...)
+anthropic>=0.40      # optional judge backend

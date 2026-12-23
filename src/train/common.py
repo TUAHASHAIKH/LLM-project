@@ -49,14 +49,15 @@ def print_trainable(model) -> None:
     print(f"trainable params: {trainable:,} / {total:,} ({100 * trainable / total:.2f}%)")
 
 
-def make_training_args(**kw):
-    """TrainingArguments that work on transformers 4.x and 5.x.
+def make_training_args(args_cls=None, **kw):
+    """TrainingArguments (or TRL's SFTConfig via args_cls) that work on transformers 4.x and 5.x.
 
     v5 folded `warmup_ratio` into a float `warmup_steps` and dropped `group_by_length`.
     Unknown keys are dropped with a notice instead of crashing.
     """
     from transformers import TrainingArguments
 
+    TrainingArguments = args_cls or TrainingArguments  # noqa: N806
     fields = TrainingArguments.__dataclass_fields__
     if "warmup_ratio" in kw and "warmup_ratio" not in fields:
         kw["warmup_steps"] = kw.pop("warmup_ratio")

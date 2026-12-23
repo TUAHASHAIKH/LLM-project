@@ -174,6 +174,26 @@ def summarize(models: list[str], scores_dir: Path) -> dict:
     return {"models": summary, "pairwise": pw}
 
 
+def export_failures(models: list[str], scores_dir: Path, max_overall: float = 4) -> None:
+    """Low-scoring or wrong-language answers -> outputs/eval/failures.md (for the report's failure analysis)."""
+    lines = ["# Failure cases (overall <= %g or wrong language)\n" % max_overall]
+    for m in models:
+        p = scores_dir / f"{m}.jsonl"
+        if not p.exists():
+            continue
+        bad = [r for r in read_jsonl(p) if r.get("scores") and (r["scores"]["overall"] <= max_overall or not r["lang_ok"])]
+        lines.append(f"\n## {m} ({len(bad)} cases)\n")
+        for r in bad:
+            lines.append(
+                f"### {r['id']} — overall {r['scores']['overall']:g}, lang_ok={r['lang_ok']}\n"
+                f"**Prompt:** {r['prompt']}\n\n**Answer:** {r['response'][:800]}\n\n"
+                f"**Judge:** {r['scores'].get('rationale', '')}\n"
+            )
+    out = scores_dir.parent / "failures.md"
+    out.write_text("\n".join(lines), encoding="utf-8")
+    print(f"saved {out}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/eval.yaml")
@@ -197,6 +217,7 @@ def main():
 
     summary = summarize(models, scores_dir)
     write_json(scores_dir.parent / "summary.json", summary)
+    export_failures(models, scores_dir)
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 

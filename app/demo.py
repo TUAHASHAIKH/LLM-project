@@ -43,7 +43,10 @@ def main():
     def respond(message, history, temperature, max_new_tokens):
         msgs = [{"role": "system", "content": SYSTEM}]
         for turn in history:  # gradio "messages" format
-            msgs.append({"role": turn["role"], "content": turn["content"]})
+            content = turn["content"]
+            if isinstance(content, list):  # newer gradio: list of parts
+                content = " ".join(p.get("text", "") if isinstance(p, dict) else str(p) for p in content)
+            msgs.append({"role": turn["role"], "content": str(content)})
         msgs.append({"role": "user", "content": message})
         text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
         enc = tok(text, return_tensors="pt").to(device)
@@ -67,9 +70,10 @@ def main():
             yield out
 
     css = ".message { direction: auto; unicode-bidi: plaintext; font-size: 1.05em; }"
-    demo = gr.ChatInterface(
-        respond,
-        type="messages",
+    import inspect
+
+    ci_params = inspect.signature(gr.ChatInterface).parameters
+    kwargs = dict(
         title="Urdu–English Qwen2.5-0.5B",
         description="Bilingual assistant: CPT on Urdu + English replay, then ChatML SFT. اردو یا انگریزی میں سوال پوچھیں۔",
         examples=[[e, 0.3, 256] for e in EXAMPLES],
@@ -77,8 +81,12 @@ def main():
             gr.Slider(0.0, 1.2, value=0.3, step=0.05, label="temperature"),
             gr.Slider(32, 1024, value=256, step=32, label="max new tokens"),
         ],
-        css=css,
     )
+    if "type" in ci_params:
+        kwargs["type"] = "messages"
+    if "css" in ci_params:
+        kwargs["css"] = css
+    demo = gr.ChatInterface(respond, **{k: v for k, v in kwargs.items() if k in ci_params})
     demo.launch(share=args.share)
 
 

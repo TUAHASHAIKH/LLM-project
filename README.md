@@ -3,7 +3,8 @@
 Semester project (LLMs, NUST, 7th semester): adapt **Qwen/Qwen2.5-0.5B** into a bilingual Urdu–English instruction-following assistant with
 **Continual Pre-Training (CPT)** on an Urdu corpus + English replay, followed by **Supervised Fine-Tuning (SFT)** with ChatML.
 
-- **Start here → step-by-step: [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md)**
+- **Start here → how to run on Kaggle: [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md)**
+- What the project does + requirement checklist: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)
 - Plan & timeline: [docs/PLAN.md](docs/PLAN.md)
 - Experiments (RQ1, RQ2): [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)
 - Data pipeline: [docs/DATA.md](docs/DATA.md)
@@ -15,13 +16,13 @@ Semester project (LLMs, NUST, 7th semester): adapt **Qwen/Qwen2.5-0.5B** into a 
 configs/          data.yaml, cpt.yaml, sft.yaml, eval.yaml
 data/raw/urdu/    Assignment-1 corpus goes here (git-ignored)
 data/eval/        judge_prompts.jsonl (60 bilingual prompts)
-src/data/         clean_urdu.py, build_cpt_mix.py, build_sft.py, text_utils.py
+src/data/         import_assignment.py, clean_urdu.py, build_cpt_mix.py, build_sft.py, text_utils.py
 src/train/        train_cpt.py, train_sft.py, merge_lora.py
 src/eval/         perplexity.py, generate.py, judge.py, make_plots.py
-src/utils/        push_to_hub.py
+src/utils/        push_to_hub.py, parallel.py (one job per GPU)
 app/demo.py       Gradio bilingual chat
 scripts/          run_all.sh (end-to-end on a GPU box), smoke_test.sh
-notebooks/        kaggle_colab_runner.ipynb
+notebooks/        kaggle_runner.ipynb (2x T4, two jobs in parallel)
 ```
 
 ## Quick start
@@ -53,7 +54,7 @@ python -m src.eval.make_plots
 python app/demo.py --model outputs/cpt70-sft/merged
 ```
 
-No local GPU? Use `notebooks/kaggle_colab_runner.ipynb` on Kaggle (T4×2) or Colab (T4).
+No local GPU? Use `notebooks/kaggle_runner.ipynb` on Kaggle (2× T4).
 
 ### Smoke test (CPU, no GPU)
 Runs every stage on a tiny sample to check the code works:

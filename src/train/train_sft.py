@@ -1,6 +1,8 @@
 """Stage 3: Supervised fine-tuning with the ChatML template (LoRA).
 
-Loss is computed only on assistant tokens (system/user tokens are masked with -100).
+Trainer: TRL `SFTTrainer` on pre-tokenized ChatML examples. We tokenize ourselves and give
+TRL the `labels` (-100 on prompt tokens), so loss is computed only on the assistant reply (+ its <|im_end|>);
+system/user tokens are masked. `--no-trl` falls back to a plain transformers Trainer.
 The same script trains both the final model (from the merged CPT checkpoint) and the
 direct-SFT control (from the raw base model) for RQ2.
 
@@ -42,7 +44,13 @@ def tokenize_chat(example, tok, max_len: int):
     full_ids = full_ids[:max_len]
     n_prompt = min(len(prompt_ids), len(full_ids))
     labels = [-100] * n_prompt + full_ids[n_prompt:]
-    return {"input_ids": full_ids, "labels": labels, "n_target": len(full_ids) - n_prompt}
+    completion_mask = [0] * n_prompt + [1] * (len(full_ids) - n_prompt)
+    return {
+        "input_ids": full_ids,
+        "labels": labels,
+        "completion_mask": completion_mask,
+        "n_target": len(full_ids) - n_prompt,
+    }
 
 
 class PadCollator:
@@ -78,6 +86,7 @@ def main():
     ap.add_argument("--grad-accum", type=int, default=None)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--report-to", default="none")
+    ap.add_argument("--no-trl", action="store_true", help="use plain transformers Trainer instead of TRL")
     args = ap.parse_args()
 
     import torch
@@ -111,7 +120,7 @@ def main():
     model = get_peft_model(model, build_lora(cfg["lora"]))
     print_trainable(model)
 
-    targs = make_training_args(
+    common = dict(
         output_dir=args.out,
         num_train_epochs=t["epochs"],
         max_steps=args.max_steps,
@@ -128,20 +137,40 @@ def main():
         save_strategy="steps",
         save_steps=t["save_steps"],
         save_total_limit=t["save_total_limit"],
-        group_by_length=True,
-        remove_unused_columns=False,
         report_to=args.report_to,
         seed=cfg["seed"],
         dataloader_num_workers=2 if torch.cuda.is_available() else 0,
         **precision_flags(),
     )
-    trainer = Trainer(
-        model=model,
-        args=targs,
-        train_dataset=train_ds.remove_columns(["n_target"]),
-        eval_dataset=val_ds.remove_columns(["n_target"]),
-        data_collator=PadCollator(tok.pad_token_id),
-    )
+
+    if args.no_trl:
+        targs = make_training_args(remove_unused_columns=False, **common)
+        trainer = Trainer(
+            model=model,
+            args=targs,
+            train_dataset=train_ds.remove_columns(["n_target", "completion_mask"]),
+            eval_dataset=val_ds.remove_columns(["n_target", "completion_mask"]),
+            data_collator=PadCollator(tok.pad_token_id),
+        )
+    else:
+        from trl import SFTConfig, SFTTrainer
+
+        targs = make_training_args(
+            SFTConfig,
+            max_length=cfg["max_seq_len"],
+            packing=False,
+            completion_only_loss=True,
+            pad_token="<|endoftext|>",
+            **common,
+        )
+        trainer = SFTTrainer(
+            model=model,
+            args=targs,
+            # pre-tokenized: TRL uses our `labels` (-100 on system/user tokens) as is
+            train_dataset=train_ds.remove_columns(["n_target", "completion_mask"]),
+            eval_dataset=val_ds.remove_columns(["n_target", "completion_mask"]),
+            processing_class=tok,
+        )
     trainer.train(resume_from_checkpoint=args.resume or None)
     print({"final_eval_loss": trainer.evaluate()["eval_loss"]})
 
