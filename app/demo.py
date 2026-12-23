@@ -83,10 +83,10 @@ def main():
     kwargs = dict(
         title="Urdu–English Qwen2.5-0.5B",
         description="Bilingual assistant: CPT on Urdu + English replay, then ChatML SFT. اردو یا انگریزی میں سوال پوچھیں۔",
-        examples=[[e, 0.3, 256] for e in EXAMPLES],
+        examples=[[e, 0.0, 200] for e in EXAMPLES],
         additional_inputs=[
-            gr.Slider(0.0, 1.2, value=0.3, step=0.05, label="temperature"),
-            gr.Slider(32, 1024, value=256, step=32, label="max new tokens"),
+            gr.Slider(0.0, 1.2, value=0.0, step=0.05, label="temperature (0 = greedy, as in our evaluation)"),
+            gr.Slider(32, 1024, value=200, step=8, label="max new tokens"),
         ],
     )
     if "type" in ci_params:
