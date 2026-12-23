@@ -1,0 +1,85 @@
+"""Gradio bilingual chat demo.
+
+Usage:
+    python app/demo.py --model outputs/cpt70-sft/merged
+    python app/demo.py --model <your-hf-username>/qwen2.5-0.5b-urdu-en-chat --share
+"""
+from __future__ import annotations
+
+import argparse
+from threading import Thread
+
+import gradio as gr
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
+
+SYSTEM = (
+    "You are a helpful bilingual assistant. Reply in the same language as the user "
+    "(Urdu or English) unless asked to translate."
+)
+EXAMPLES = [
+    "پاکستان کا قومی پھول کون سا ہے؟",
+    "Translate into Urdu: Knowledge is power.",
+    "اس جملے کا انگریزی میں ترجمہ کریں: آج موسم بہت خوشگوار ہے۔",
+    "Explain photosynthesis in two sentences.",
+    "علامہ اقبال کون تھے؟ مختصر جواب دیں۔",
+]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--share", action="store_true")
+    args = ap.parse_args()
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
+    model = AutoModelForCausalLM.from_pretrained(
+        args.model, torch_dtype=torch.float16 if device == "cuda" else torch.float32
+    ).to(device).eval()
+    stop = [tok.convert_tokens_to_ids("<|im_end|>"), tok.convert_tokens_to_ids("<|endoftext|>")]
+
+    def respond(message, history, temperature, max_new_tokens):
+        msgs = [{"role": "system", "content": SYSTEM}]
+        for turn in history:  # gradio "messages" format
+            msgs.append({"role": turn["role"], "content": turn["content"]})
+        msgs.append({"role": "user", "content": message})
+        text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+        enc = tok(text, return_tensors="pt").to(device)
+        streamer = TextIteratorStreamer(tok, skip_prompt=True, skip_special_tokens=True)
+        kwargs = dict(
+            **enc,
+            streamer=streamer,
+            max_new_tokens=int(max_new_tokens),
+            do_sample=temperature > 0,
+            temperature=temperature if temperature > 0 else None,
+            top_p=0.9 if temperature > 0 else None,
+            top_k=None,
+            repetition_penalty=1.1,
+            eos_token_id=stop,
+            pad_token_id=tok.pad_token_id,
+        )
+        Thread(target=model.generate, kwargs=kwargs).start()
+        out = ""
+        for piece in streamer:
+            out += piece
+            yield out
+
+    css = ".message { direction: auto; unicode-bidi: plaintext; font-size: 1.05em; }"
+    demo = gr.ChatInterface(
+        respond,
+        type="messages",
+        title="Urdu–English Qwen2.5-0.5B",
+        description="Bilingual assistant: CPT on Urdu + English replay, then ChatML SFT. اردو یا انگریزی میں سوال پوچھیں۔",
+        examples=[[e, 0.3, 256] for e in EXAMPLES],
+        additional_inputs=[
+            gr.Slider(0.0, 1.2, value=0.3, step=0.05, label="temperature"),
+            gr.Slider(32, 1024, value=256, step=32, label="max new tokens"),
+        ],
+        css=css,
+    )
+    demo.launch(share=args.share)
+
+
+if __name__ == "__main__":
+    main()

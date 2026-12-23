@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+
+# data and model outputs (large / private)
+data/raw/*
+!data/raw/urdu/
+data/raw/urdu/*
+!data/raw/urdu/.gitkeep
+data/processed/
+outputs/*
+!outputs/eval/
+outputs/eval/*
+!outputs/eval/.gitkeep
+wandb/
+*.safetensors
+*.bin
+
+# course handout
+*.pdf

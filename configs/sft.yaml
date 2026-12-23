@@ -1,0 +1,26 @@
+seed: 42
+data: data/processed/sft_mix
+max_seq_len: 1024
+# The tokenizer (and its ChatML template) always comes from the Instruct model so base,
+# CPT and direct-SFT runs share exactly the same template and special tokens.
+chat_template_from: Qwen/Qwen2.5-0.5B-Instruct
+
+lora:
+  r: 64
+  alpha: 128
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+train:
+  epochs: 2
+  per_device_batch_size: 8
+  grad_accum: 4
+  lr: 1.0e-4
+  warmup_ratio: 0.03
+  scheduler: cosine
+  max_grad_norm: 1.0
+  logging_steps: 10
+  eval_steps: 200
+  save_steps: 400
+  save_total_limit: 2
+  gradient_checkpointing: true

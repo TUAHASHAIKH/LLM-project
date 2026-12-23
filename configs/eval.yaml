@@ -1,0 +1,24 @@
+prompts: data/eval/judge_prompts.jsonl
+generations_dir: outputs/eval/generations
+scores_dir: outputs/eval/scores
+
+generation:
+  max_new_tokens: 384
+  temperature: 0.0          # greedy for reproducibility
+  repetition_penalty: 1.1
+
+# Models compared by the judge (names = files in generations_dir)
+models: [base, instruct, sft-direct, cpt70-sft]
+
+judge:
+  # backend: openai  -> any OpenAI-compatible endpoint (OpenAI, Gemini, Groq, OpenRouter, ...)
+  # backend: anthropic
+  backend: openai
+  model: gemini-2.5-flash
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+  api_key_env: JUDGE_API_KEY
+  temperature: 0.0
+  # anthropic example:
+  # backend: anthropic
+  # model: claude-sonnet-5-6
+  # api_key_env: ANTHROPIC_API_KEY

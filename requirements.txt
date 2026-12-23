@@ -1,0 +1,18 @@
+# torch: install the build matching your CUDA (Kaggle/Colab already have it)
+torch>=2.2
+transformers>=4.46
+datasets>=3.0
+peft>=0.13
+trl>=0.12
+accelerate>=1.0
+pyyaml
+regex
+ftfy
+datasketch
+tqdm
+matplotlib
+pandas
+gradio>=4.40
+openai>=1.40        # judge via any OpenAI-compatible API (Gemini, Groq, OpenAI, ...)
+anthropic>=0.40     # optional judge backend
+huggingface_hub

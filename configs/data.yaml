@@ -1,0 +1,39 @@
+seed: 42
+tokenizer: Qwen/Qwen2.5-0.5B
+
+paths:
+  raw_urdu_dir: data/raw/urdu
+  processed_dir: data/processed
+  stats_dir: outputs/stats
+
+cleaning:
+  split_paragraphs: false      # treat blank-line separated blocks in .txt as separate docs
+  min_line_chars: 15
+  min_line_urdu_ratio: 0.5     # share of letters that are Urdu/Arabic script
+  min_doc_chars: 200
+  min_doc_urdu_ratio: 0.7
+  max_doc_chars: 100000
+  convert_digits: false        # 0-9 -> ۰-۹
+  near_dedup: true
+  minhash_threshold: 0.8
+  minhash_num_perm: 128
+  urdu_topup_wikipedia: false  # add wikimedia/wikipedia 20231101.ur if Assignment-1 corpus is small
+  urdu_topup_max_docs: 50000
+
+cpt_mix:
+  total_tokens: 15000000       # per run; ~2-3 h LoRA on a T4 at seq 1024
+  urdu_val_docs: 1000
+  english_val_docs: 1000
+  english_source: wikipedia    # wikipedia | fineweb
+  english_min_chars: 500
+
+sft:
+  max_examples: 30000
+  urdu_share: 0.5
+  max_response_chars: 4000
+  val_size: 500
+  sources:
+    urdu_instruct: {name: large-traversaal/urdu-instruct, max: 20000}
+    aya_urdu:      {name: CohereLabs/aya_dataset, max: 10000}
+    alpaca:        {name: yahma/alpaca-cleaned, max: 20000}
+  system_prompt: "You are a helpful bilingual assistant. Reply in the same language as the user (Urdu or English) unless asked to translate."
