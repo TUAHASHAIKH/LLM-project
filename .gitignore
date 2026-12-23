@@ -12,9 +12,11 @@ data/raw/urdu/*
 !data/raw/urdu/.gitkeep
 data/processed/
 outputs/*
+# small result files are kept for the report
 !outputs/eval/
-outputs/eval/*
-!outputs/eval/.gitkeep
+outputs/eval/generations/smoke*.jsonl
+!outputs/figures/
+!outputs/stats/
 wandb/
 *.safetensors
 *.bin

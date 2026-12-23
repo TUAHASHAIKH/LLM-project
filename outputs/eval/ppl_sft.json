@@ -1,0 +1,26 @@
+{
+  "outputs/sft-direct/merged": {
+    "urdu": {
+      "ppl": 9.646002290525423,
+      "tokens": 569260,
+      "docs": 500
+    },
+    "english": {
+      "ppl": 13.916065635197093,
+      "tokens": 456412,
+      "docs": 500
+    }
+  },
+  "outputs/cpt70-sft/merged": {
+    "urdu": {
+      "ppl": 6.454418336621863,
+      "tokens": 569260,
+      "docs": 500
+    },
+    "english": {
+      "ppl": 12.71331550860385,
+      "tokens": 456412,
+      "docs": 500
+    }
+  }
+}

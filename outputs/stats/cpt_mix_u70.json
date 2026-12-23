@@ -1,0 +1,13 @@
+{
+  "urdu_ratio_target": 0.7,
+  "total_tokens_target": 15000000,
+  "urdu_tokens": 10501914,
+  "english_tokens": 4507123,
+  "urdu_ratio_actual": 0.699706050428152,
+  "urdu_docs": 9460,
+  "english_docs": 4871,
+  "urdu_unique_train_tokens": 72755538,
+  "urdu_passes": 1,
+  "urdu_val_docs": 1000,
+  "english_val_docs": 1000
+}

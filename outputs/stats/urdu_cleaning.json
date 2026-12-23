@@ -1,0 +1,20 @@
+{
+  "counts": {
+    "raw_docs": 76310,
+    "drop_too_short": 9703,
+    "drop_low_urdu_ratio": 107,
+    "truncated_long": 10,
+    "drop_exact_dup": 3,
+    "after_exact_dedup": 66497,
+    "drop_near_dup": 129,
+    "final_docs": 66368
+  },
+  "chars": {
+    "raw": 112370262,
+    "final": 110105961
+  },
+  "avg_doc_chars": 1659.0218328109931,
+  "docs_by_source": {
+    "assignment1_train_subset.jsonl": 66368
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "train": 29500,
+  "validation": 500,
+  "by_lang": {
+    "en": 15000,
+    "ur": 15000
+  },
+  "by_source": {
+    "alpaca": 13188,
+    "urdu_instruct": 16379,
+    "aya_urdu": 433
+  },
+  "drops": {
+    "dup_instruction": 120,
+    "too_long": 43
+  },
+  "avg_instruction_chars": 80.56943333333334,
+  "avg_response_chars": 359.73036666666667
+}

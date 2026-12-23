@@ -1,0 +1,105 @@
+{
+  "models": {
+    "base": {
+      "all/correctness": 3.583,
+      "all/fluency": 5.983,
+      "all/helpfulness": 3.417,
+      "all/language": 6.483,
+      "all/overall": 3.483,
+      "lang=en,task=qa/overall": 6.5,
+      "lang=en,task=summarization/overall": 7.6,
+      "lang=en,task=translation/overall": 1.0,
+      "lang=en/overall": 5.033,
+      "lang=ur,task=qa/overall": 1.0,
+      "lang=ur,task=summarization/overall": 3.8,
+      "lang=ur,task=translation/overall": 1.0,
+      "lang=ur/overall": 1.933,
+      "lang_consistency": 0.9,
+      "target_lang_ok": 0.7,
+      "task=qa/overall": 3.75,
+      "task=summarization/overall": 5.7,
+      "task=translation/overall": 1.0,
+      "n": 60
+    },
+    "instruct": {
+      "all/correctness": 3.483,
+      "all/fluency": 5.417,
+      "all/helpfulness": 3.283,
+      "all/language": 6.083,
+      "all/overall": 3.35,
+      "lang=en,task=qa/overall": 7.3,
+      "lang=en,task=summarization/overall": 8.4,
+      "lang=en,task=translation/overall": 1.0,
+      "lang=en/overall": 5.567,
+      "lang=ur,task=qa/overall": 1.0,
+      "lang=ur,task=summarization/overall": 1.4,
+      "lang=ur,task=translation/overall": 1.0,
+      "lang=ur/overall": 1.133,
+      "lang_consistency": 0.75,
+      "target_lang_ok": 0.817,
+      "task=qa/overall": 4.15,
+      "task=summarization/overall": 4.9,
+      "task=translation/overall": 1.0,
+      "n": 60
+    },
+    "sft-direct": {
+      "all/correctness": 5.1,
+      "all/fluency": 5.183,
+      "all/helpfulness": 4.55,
+      "all/language": 7.25,
+      "all/overall": 4.167,
+      "lang=en,task=qa/overall": 4.8,
+      "lang=en,task=summarization/overall": 5.9,
+      "lang=en,task=translation/overall": 1.7,
+      "lang=en/overall": 4.133,
+      "lang=ur,task=qa/overall": 1.8,
+      "lang=ur,task=summarization/overall": 3.1,
+      "lang=ur,task=translation/overall": 7.7,
+      "lang=ur/overall": 4.2,
+      "lang_consistency": 0.925,
+      "target_lang_ok": 0.9,
+      "task=qa/overall": 3.3,
+      "task=summarization/overall": 4.5,
+      "task=translation/overall": 4.7,
+      "n": 60
+    },
+    "cpt70-sft": {
+      "all/correctness": 4.95,
+      "all/fluency": 5.417,
+      "all/helpfulness": 4.567,
+      "all/language": 7.7,
+      "all/overall": 4.183,
+      "lang=en,task=qa/overall": 4.8,
+      "lang=en,task=summarization/overall": 7.1,
+      "lang=en,task=translation/overall": 1.7,
+      "lang=en/overall": 4.533,
+      "lang=ur,task=qa/overall": 2.3,
+      "lang=ur,task=summarization/overall": 2.2,
+      "lang=ur,task=translation/overall": 7.0,
+      "lang=ur/overall": 3.833,
+      "lang_consistency": 0.975,
+      "target_lang_ok": 0.983,
+      "task=qa/overall": 3.55,
+      "task=summarization/overall": 4.65,
+      "task=translation/overall": 4.35,
+      "n": 60
+    }
+  },
+  "pairwise": {
+    "cpt70-sft vs sft-direct": {
+      "win": 16,
+      "tie": 29,
+      "loss": 15
+    },
+    "cpt70-sft vs instruct": {
+      "win": 24,
+      "tie": 25,
+      "loss": 11
+    },
+    "sft-direct vs instruct": {
+      "win": 21,
+      "tie": 26,
+      "loss": 13
+    }
+  }
+}

@@ -67,11 +67,27 @@ Verified passing with transformers 5.27 / torch 2.16 (CPU).
 
 ## Results
 
-_To be filled in after experiments._
+Full run on Kaggle (2× T4, ~8 h). Perplexity on 1,000 held-out Urdu docs (Assignment-1 val, 569k tokens) and 1,000 held-out English Wikipedia docs. Judge: `gemini-3.5-flash-lite`, 60 prompts (QA / summarization / translation × Urdu / English), scores 1–10.
 
-| Model | Urdu PPL ↓ | English PPL ↓ | Judge (ur) ↑ | Judge (en) ↑ | Lang. consistency ↑ |
-|-------|-----------:|--------------:|-------------:|-------------:|--------------------:|
-| Qwen2.5-0.5B (base) | | | | | |
-| Qwen2.5-0.5B-Instruct | | | | | |
-| Direct SFT | | | | | |
-| CPT (70% ur) + SFT | | | | | |
+| Model | Urdu PPL ↓ | English PPL ↓ | Judge overall ↑ | Judge (ur prompts) ↑ | Judge (en prompts) ↑ | Answer in right language ↑ |
+|-------|-----------:|--------------:|----------------:|---------------------:|---------------------:|---------------------------:|
+| Qwen2.5-0.5B (base) | 13.39 | 13.04 | 3.48 | 1.93 | 5.03 | 70% |
+| Qwen2.5-0.5B-Instruct | 14.37 | 13.60 | 3.35 | 1.13 | **5.57** | 82% |
+| Direct SFT | 9.65 | 13.92 | 4.17 | **4.20** | 4.13 | 90% |
+| **CPT (70% ur) + SFT** | **6.45** | **12.71** | **4.18** | 3.83 | 4.53 | **98%** |
+
+RQ1, Urdu share in CPT (same 15M-token budget):
+
+| CPT mix | Urdu PPL ↓ | English PPL ↓ | Final val loss |
+|---------|-----------:|--------------:|---------------:|
+| base (no CPT) | 13.39 | 13.04 | – |
+| 50% Urdu | 6.12 | 11.56 | 2.135 |
+| 70% Urdu | 5.79 | 11.84 | 2.115 |
+| 90% Urdu | 5.53 | 12.33 | 2.107 |
+
+- **RQ1:** more Urdu → lower Urdu PPL, higher English PPL: a clear trade-off. With the English replay buffer, English PPL stays below the base model even at 90% Urdu (part of this may be the Wikipedia domain of both replay and eval data).
+- **RQ2:** CPT→SFT beats direct SFT clearly on perplexity (Urdu 6.45 vs 9.65) and on answering in the right language (98% vs 90%). On judge quality the two are close (4.18 vs 4.17; pairwise 16 wins / 29 ties / 15 losses).
+- Both SFT models beat base and Instruct overall; Instruct is still best on English QA / summarization. Urdu factual QA stays weak for every model (≤ 2.3 / 10): 0.5B parameters hold little Urdu world knowledge.
+- Known issue: base Qwen's `<|im_end|>` embedding is untrained and LoRA leaves it frozen, so SFT models emit a junk token (`핮`, `FilterWhere`, …) instead of stopping. Generation is cut there (`src/utils/clean_output.py`). A proper fix is training the embeddings in SFT.
+
+Details: `outputs/eval/summary.json`, figures in `outputs/figures/`, failure cases in `outputs/eval/failures.md`.

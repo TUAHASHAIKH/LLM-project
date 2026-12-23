@@ -41,13 +41,13 @@ Generate on all 60 prompts with: `base`, `instruct`, `sft-direct`, `cpt70-sft`.
 
 ## Run log
 
-Fill in after each run.
+Full run: Kaggle Version 3, 2× T4, fp16, 7 h 56 min total.
 
 | Run | Date | GPU | Tokens/steps | Train loss | Val loss | Urdu PPL | Eng PPL | Notes |
 |-----|------|-----|--------------|-----------:|---------:|---------:|--------:|-------|
-| base | | | – | – | – | | | |
-| cpt-u50 | | | | | | | | |
-| cpt-u70 | | | | | | | | |
-| cpt-u90 | | | | | | | | |
-| sft-direct | | | | | | | | |
-| cpt70-sft | | | | | | | | |
+| base | – | – | – | – | – | 13.39 | 13.04 | Qwen2.5-0.5B; Instruct: 14.37 / 13.60 |
+| cpt-u50 | 2026-12-23 | T4 | 15.0M tok / 459 | 2.234 | 2.135 | 6.12 | 11.56 | 2.7 h |
+| cpt-u70 | 2026-12-23 | T4 | 15.0M tok / 459 | 2.086 | 2.115 | 5.79 | 11.84 | 2.5 h, pushed as -urdu-cpt |
+| cpt-u90 | 2026-12-23 | T4 | 15.0M tok / 459 | 1.921 | 2.107 | 5.53 | 12.33 | 2.7 h |
+| sft-direct | 2026-12-23 | T4 | 29.5k ex × 2 ep / 1844 | 1.275 | 1.254 | 9.65 | 13.92 | 2.1 h; judge 4.17 |
+| cpt70-sft | 2026-12-23 | T4 | 29.5k ex × 2 ep / 1844 | 1.220 | 1.226 | 6.45 | 12.71 | 2.1 h; judge 4.18; final model |

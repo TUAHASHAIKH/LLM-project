@@ -1,0 +1,62 @@
+{
+  "Qwen/Qwen2.5-0.5B": {
+    "urdu": {
+      "ppl": 13.38616371484862,
+      "tokens": 569260,
+      "docs": 500
+    },
+    "english": {
+      "ppl": 13.039768305950311,
+      "tokens": 456412,
+      "docs": 500
+    }
+  },
+  "Qwen/Qwen2.5-0.5B-Instruct": {
+    "urdu": {
+      "ppl": 14.372269617483322,
+      "tokens": 569260,
+      "docs": 500
+    },
+    "english": {
+      "ppl": 13.598751597533417,
+      "tokens": 456412,
+      "docs": 500
+    }
+  },
+  "outputs/cpt-u50/merged": {
+    "urdu": {
+      "ppl": 6.118420786692603,
+      "tokens": 569260,
+      "docs": 500
+    },
+    "english": {
+      "ppl": 11.558501938167925,
+      "tokens": 456412,
+      "docs": 500
+    }
+  },
+  "outputs/cpt-u70/merged": {
+    "urdu": {
+      "ppl": 5.7901251907897535,
+      "tokens": 569260,
+      "docs": 500
+    },
+    "english": {
+      "ppl": 11.840148180110546,
+      "tokens": 456412,
+      "docs": 500
+    }
+  },
+  "outputs/cpt-u90/merged": {
+    "urdu": {
+      "ppl": 5.533899924935462,
+      "tokens": 569260,
+      "docs": 500
+    },
+    "english": {
+      "ppl": 12.332519547383082,
+      "tokens": 456412,
+      "docs": 500
+    }
+  }
+}

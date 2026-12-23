@@ -1,0 +1,8 @@
+{
+  "assignment_train_docs": 527495,
+  "assignment_train_bytes": 1383938797,
+  "sample_prob": 0.14451506123937358,
+  "subset_docs": 76310,
+  "subset_mb": 199.224192,
+  "val_docs": 5330
+}
