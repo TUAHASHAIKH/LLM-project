@@ -4,7 +4,8 @@ Why: Qwen2.5-0.5B *base* never trained the `<|im_end|>` embedding, and LoRA leav
 (tied) embeddings frozen. After SFT the model knows *when* the answer is over, but at
 that position its next-token distribution is almost flat (top token ~0% probability),
 so greedy decoding picks a rare, untrained token instead of stopping: Hangul / CJK
-characters, `FilterWhere`, U+FFFD, Thai pieces. None of these belong in an Urdu or
+characters, U+FFFD, Thai pieces, and a few code-identifier tokens
+(`FilterWhere`, `PostalCodes`, `_Parms`, `RowAtIndexPath`). None of these belong in an Urdu or
 English answer, so the first one marks the end of the answer.
 
     trim(text)               -> text before the first junk token
@@ -15,11 +16,11 @@ from __future__ import annotations
 import regex as re
 
 JUNK_RE = re.compile(
-    r"[\p{Hangul}\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}\uFFFD]|FilterWhere"
+    r"[\p{Hangul}\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}\uFFFD]|FilterWhere|PostalCodes|_Parms|RowAtIndexPath"
 )
 # While streaming, a token window can start mid-character and decode to U+FFFD even for
 # clean Urdu, so the stopping check leaves U+FFFD out (trim() on the full text keeps it).
-_STREAM_RE = re.compile(r"[\p{Hangul}\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}]|FilterWhere")
+_STREAM_RE = re.compile(r"[\p{Hangul}\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}]|FilterWhere|PostalCodes|_Parms|RowAtIndexPath")
 
 
 def trim(text: str) -> str:
