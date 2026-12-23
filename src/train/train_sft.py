@@ -21,6 +21,7 @@ from src.train.common import (
     enable_checkpointing,
     make_training_args,
     model_dtype,
+    patch_trl_for_old_gpus,
     precision_flags,
     print_trainable,
     save_log_history,
@@ -154,6 +155,8 @@ def main():
         )
     else:
         from trl import SFTConfig, SFTTrainer
+
+        patch_trl_for_old_gpus()
 
         targs = make_training_args(
             SFTConfig,

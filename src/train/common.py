@@ -7,20 +7,39 @@ from pathlib import Path
 import torch
 
 
+def native_bf16() -> bool:
+    """True only on GPUs with real bf16 hardware (Ampere+, compute capability >= 8).
+
+    torch.cuda.is_bf16_supported() also returns True on T4/V100 because bf16 can be *emulated*
+    there; that is ~10x slower and breaks TRL's bf16 kernels, so we check the hardware instead.
+    """
+    return torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8
+
+
 def precision_flags() -> dict:
-    """bf16 on Ampere+, fp16 on T4/V100, fp32 on CPU."""
+    """bf16 on Ampere+, fp16 AMP on T4/V100, fp32 on CPU."""
     if not torch.cuda.is_available():
         return {"bf16": False, "fp16": False}
-    if torch.cuda.is_bf16_supported():
+    if native_bf16():
         return {"bf16": True, "fp16": False}
     return {"bf16": False, "fp16": True}
 
 
 def model_dtype() -> torch.dtype:
     # Master weights stay fp32 under fp16 AMP (fp16 weights + GradScaler fails with LoRA).
-    if torch.cuda.is_available() and torch.cuda.is_bf16_supported():
-        return torch.bfloat16
-    return torch.float32
+    return torch.bfloat16 if native_bf16() else torch.float32
+
+
+def patch_trl_for_old_gpus() -> None:
+    """TRL's chunked-logprob kernel uses addmm(out_dtype=fp32), which needs compute capability 8.0+.
+    On T4/V100 switch it to its plain fp32 fallback (same maths)."""
+    if torch.cuda.is_available() and not native_bf16():
+        try:
+            import trl.kernels.chunked_logprob as k
+
+            k._MM_OUT_DTYPE = False
+        except Exception:  # older/newer TRL without this kernel
+            pass
 
 
 def build_lora(cfg_lora: dict, extra_modules_to_save=None):
