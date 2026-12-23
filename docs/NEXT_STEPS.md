@@ -24,10 +24,10 @@ Kaggle unzips it automatically.
 3. Right-hand panel (**Session options**):
    - **Accelerator → GPU T4 x2**
    - **Internet → On**
-   - **Input → Add Input** → *Your Datasets* → `urdu-corpus`
+   - **Add Input** → click the **Your Work** chip → `urdu-corpus` → **⊕** (or paste the dataset URL in the search box)
 4. **Add-ons → Secrets → Add Secret**: label `HF_TOKEN`, value = your HF write token → tick the box to attach it to this notebook.
-5. In the 1st code cell set `HF_USER = "<your HF username>"`. Check `CORPUS` matches the path shown under *Input*
-   (usually `/kaggle/input/urdu-corpus`).
+5. In the 1st code cell set `HF_USER = "<your HF username>"`. The notebook finds the corpus files anywhere under
+   `/kaggle/input`, so no path needs changing.
 
 ## 4. Quick test (~15–20 min, interactive)
 Leave `QUICK_TEST = True` → **Run All**. Each phase trains only 20 steps on tiny mixes. Check:
