@@ -17,6 +17,7 @@ from pathlib import Path
 from tqdm import tqdm
 
 from src.data.text_utils import load_yaml, read_jsonl, write_jsonl
+from src.utils.clean_output import junk_stopper, trim
 from src.utils.tokenizers import CHAT_TOKENIZER
 
 SYSTEM = (
@@ -71,12 +72,15 @@ def main():
                 repetition_penalty=g["repetition_penalty"],
                 eos_token_id=stop_ids,
                 pad_token_id=tok.pad_token_id,
+                stopping_criteria=None if args.plain else [junk_stopper(tok, enc["input_ids"].shape[1])],
             )
         for p, o in zip(chunk, out):
             resp = tok.decode(o[enc["input_ids"].shape[1] :], skip_special_tokens=True).strip()
+            raw = resp
             if args.plain:  # base model rambles on; cut at the next "Question:"
                 resp = resp.split("\nQuestion:")[0].strip()
-            rows.append({**p, "model": args.name, "response": resp})
+            resp = trim(resp)  # end of answer = first untrained junk token (see src/utils/clean_output.py)
+            rows.append({**p, "model": args.name, "response": resp, "response_raw": raw})
 
     out = Path(cfg["generations_dir"]) / f"{args.name}.jsonl"
     write_jsonl(out, rows)

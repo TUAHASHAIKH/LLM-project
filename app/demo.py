@@ -8,11 +8,17 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
+from pathlib import Path
 from threading import Thread
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so `src` imports work
 
 import gradio as gr
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
+
+from src.utils.clean_output import junk_stopper, trim
 
 SYSTEM = (
     "You are a helpful bilingual assistant. Reply in the same language as the user "
@@ -62,12 +68,13 @@ def main():
             repetition_penalty=1.1,
             eos_token_id=stop,
             pad_token_id=tok.pad_token_id,
+            stopping_criteria=[junk_stopper(tok, enc["input_ids"].shape[1])],
         )
         Thread(target=model.generate, kwargs=kwargs).start()
         out = ""
         for piece in streamer:
             out += piece
-            yield out
+            yield trim(out)
 
     css = ".message { direction: auto; unicode-bidi: plaintext; font-size: 1.05em; }"
     import inspect
