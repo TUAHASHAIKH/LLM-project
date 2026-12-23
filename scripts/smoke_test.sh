@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export SMOKE=outputs/smoke
+# Base model for the training stages. On a slow connection point this at a tiny local
+# Qwen2 (e.g. trl-internal-testing/tiny-Qwen2ForCausalLM-2.5) and set QWEN_TOKENIZER too.
+SMOKE_BASE=${SMOKE_BASE:-Qwen/Qwen2.5-0.5B}
 mkdir -p "$SMOKE"
 
 python data/eval/make_prompts.py
@@ -22,7 +25,9 @@ PY
 YAML
 
 mkdir -p "$SMOKE/raw"
-if [ -z "$(ls -A data/raw/urdu | grep -v .gitkeep || true)" ]; then
+if [ -f "$SMOKE/raw/sample.jsonl" ]; then
+  echo "reusing $SMOKE/raw/sample.jsonl"
+elif [ -z "$(ls -A data/raw/urdu | grep -v .gitkeep || true)" ]; then
   python - <<'PY'
 from datasets import load_dataset
 import json
@@ -40,7 +45,7 @@ python -m src.data.clean_urdu    --config "$SMOKE/data.yaml"
 python -m src.data.build_cpt_mix --config "$SMOKE/data.yaml" --urdu-ratio 0.7
 python -m src.data.build_sft     --config "$SMOKE/data.yaml"
 
-python -m src.train.train_cpt --config configs/cpt.yaml --data "$SMOKE/processed/cpt_mix_u70" --out "$SMOKE/cpt" \
+python -m src.train.train_cpt --config configs/cpt.yaml --data "$SMOKE/processed/cpt_mix_u70" --out "$SMOKE/cpt" --base "$SMOKE_BASE" \
   --max-steps 2 --max-train-docs 40 --seq-len 128 --batch-size 2 --grad-accum 1
 python -m src.train.merge_lora --adapter "$SMOKE/cpt/adapter" --out "$SMOKE/cpt/merged"
 python -m src.train.train_sft --config configs/sft.yaml --data "$SMOKE/processed/sft_mix" --base "$SMOKE/cpt/merged" \

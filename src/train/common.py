@@ -47,3 +47,29 @@ def print_trainable(model) -> None:
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total = sum(p.numel() for p in model.parameters())
     print(f"trainable params: {trainable:,} / {total:,} ({100 * trainable / total:.2f}%)")
+
+
+def make_training_args(**kw):
+    """TrainingArguments that work on transformers 4.x and 5.x.
+
+    v5 folded `warmup_ratio` into a float `warmup_steps` and dropped `group_by_length`.
+    Unknown keys are dropped with a notice instead of crashing.
+    """
+    from transformers import TrainingArguments
+
+    fields = TrainingArguments.__dataclass_fields__
+    if "warmup_ratio" in kw and "warmup_ratio" not in fields:
+        kw["warmup_steps"] = kw.pop("warmup_ratio")
+    for k in [k for k in kw if k not in fields]:
+        print(f"[compat] TrainingArguments has no '{k}' in this transformers version; ignoring")
+        kw.pop(k)
+    return TrainingArguments(**kw)
+
+
+def enable_checkpointing(model) -> None:
+    """Gradient (activation) checkpointing; method was renamed in transformers 5."""
+    kwargs = {"use_reentrant": False}
+    if hasattr(model, "activation_checkpointing_enable"):
+        model.activation_checkpointing_enable(activation_checkpointing_kwargs=kwargs)
+    else:
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs=kwargs)

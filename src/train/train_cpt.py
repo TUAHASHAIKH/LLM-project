@@ -15,6 +15,8 @@ from itertools import chain
 from src.data.text_utils import load_yaml
 from src.train.common import (
     build_lora,
+    enable_checkpointing,
+    make_training_args,
     model_dtype,
     precision_flags,
     print_trainable,
@@ -64,7 +66,6 @@ def main():
         AutoModelForCausalLM,
         AutoTokenizer,
         Trainer,
-        TrainingArguments,
         default_data_collator,
         set_seed,
     )
@@ -90,15 +91,15 @@ def main():
         val_ds = val_ds.shuffle(seed=cfg["seed"]).select(range(t["max_eval_samples"]))
     print(f"train blocks: {len(train_ds):,} ({len(train_ds) * seq_len:,} tokens), val blocks: {len(val_ds)}")
 
-    model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=model_dtype())
+    model = AutoModelForCausalLM.from_pretrained(base, dtype=model_dtype())
     if t["gradient_checkpointing"]:
-        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        enable_checkpointing(model)
         model.enable_input_require_grads()
     extra = ["embed_tokens", "lm_head"] if cfg["lora"].get("train_embeddings") else None
     model = get_peft_model(model, build_lora(cfg["lora"], extra))
     print_trainable(model)
 
-    targs = TrainingArguments(
+    targs = make_training_args(
         output_dir=args.out,
         num_train_epochs=t["epochs"],
         max_steps=args.max_steps,

@@ -11,10 +11,13 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 
 from src.data.text_utils import load_yaml
 from src.train.common import (
     build_lora,
+    enable_checkpointing,
+    make_training_args,
     model_dtype,
     precision_flags,
     print_trainable,
@@ -25,8 +28,11 @@ from src.train.common import (
 def tokenize_chat(example, tok, max_len: int):
     msgs = example["messages"]
     # prompt = everything up to and including "<|im_start|>assistant\n"
-    prompt_ids = tok.apply_chat_template(msgs[:-1], tokenize=True, add_generation_prompt=True)
-    full_ids = tok.apply_chat_template(msgs, tokenize=True, add_generation_prompt=False)
+    # render to text, then tokenize (apply_chat_template's return type differs across versions)
+    prompt_txt = tok.apply_chat_template(msgs[:-1], tokenize=False, add_generation_prompt=True)
+    full_txt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=False)
+    prompt_ids = tok(prompt_txt, add_special_tokens=False)["input_ids"]
+    full_ids = tok(full_txt, add_special_tokens=False)["input_ids"]
     # Qwen's template ends with "<|im_end|>\n": cut after the last <|im_end|> so the
     # model learns to emit <|im_end|> (the stop token) and nothing after it.
     im_end = tok.convert_tokens_to_ids("<|im_end|>")
@@ -77,13 +83,13 @@ def main():
     import torch
     from datasets import load_from_disk
     from peft import get_peft_model
-    from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments, set_seed
+    from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, set_seed
 
     cfg = load_yaml(args.config)
     t = cfg["train"]
     set_seed(cfg["seed"])
 
-    tok = AutoTokenizer.from_pretrained(cfg["chat_template_from"])
+    tok = AutoTokenizer.from_pretrained(os.environ.get("QWEN_TOKENIZER", cfg["chat_template_from"]))
     tok.pad_token = "<|endoftext|>"
 
     data = load_from_disk(args.data or cfg["data"])
@@ -98,14 +104,14 @@ def main():
     val_ds = val_raw.map(fn, remove_columns=val_raw.column_names, desc="tokenize").filter(keep)
     print(f"train: {len(train_ds):,}  val: {len(val_ds):,}")
 
-    model = AutoModelForCausalLM.from_pretrained(args.base, torch_dtype=model_dtype())
+    model = AutoModelForCausalLM.from_pretrained(args.base, dtype=model_dtype())
     if t["gradient_checkpointing"]:
-        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        enable_checkpointing(model)
         model.enable_input_require_grads()
     model = get_peft_model(model, build_lora(cfg["lora"]))
     print_trainable(model)
 
-    targs = TrainingArguments(
+    targs = make_training_args(
         output_dir=args.out,
         num_train_epochs=t["epochs"],
         max_steps=args.max_steps,

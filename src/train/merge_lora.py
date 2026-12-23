@@ -20,7 +20,7 @@ def main():
 
     pcfg = PeftConfig.from_pretrained(args.adapter)
     print(f"base: {pcfg.base_model_name_or_path}")
-    base = AutoModelForCausalLM.from_pretrained(pcfg.base_model_name_or_path, torch_dtype=torch.float32)
+    base = AutoModelForCausalLM.from_pretrained(pcfg.base_model_name_or_path, dtype=torch.float32)
     model = PeftModel.from_pretrained(base, args.adapter).merge_and_unload()
     tok = AutoTokenizer.from_pretrained(args.adapter)
 

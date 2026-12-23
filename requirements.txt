@@ -1,6 +1,6 @@
 # torch: install the build matching your CUDA (Kaggle/Colab already have it)
 torch>=2.2
-transformers>=4.46
+transformers>=4.56
 datasets>=3.0
 peft>=0.13
 trl>=0.12

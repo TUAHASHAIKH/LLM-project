@@ -7,6 +7,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 from threading import Thread
 
 import gradio as gr
@@ -33,9 +34,9 @@ def main():
     args = ap.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
+    tok = AutoTokenizer.from_pretrained(os.environ.get("QWEN_TOKENIZER", "Qwen/Qwen2.5-0.5B-Instruct"))
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, torch_dtype=torch.float16 if device == "cuda" else torch.float32
+        args.model, dtype=torch.float16 if device == "cuda" else torch.float32
     ).to(device).eval()
     stop = [tok.convert_tokens_to_ids("<|im_end|>"), tok.convert_tokens_to_ids("<|endoftext|>")]
 

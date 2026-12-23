@@ -53,6 +53,15 @@ python app/demo.py --model outputs/cpt70-sft/merged
 
 No local GPU? Use `notebooks/kaggle_colab_runner.ipynb` on Kaggle (T4×2) or Colab (T4).
 
+### Smoke test (CPU, no GPU)
+Runs every stage on a tiny sample to check the code works:
+```bash
+bash scripts/smoke_test.sh
+# slow internet? use a 5 MB random Qwen2 instead of the 1 GB model:
+SMOKE_BASE=path/to/tiny-Qwen2ForCausalLM-2.5 QWEN_TOKENIZER=path/to/tiny-Qwen2ForCausalLM-2.5 bash scripts/smoke_test.sh
+```
+Verified passing with transformers 5.27 / torch 2.16 (CPU).
+
 ## Results
 
 _To be filled in after experiments._

@@ -16,6 +16,7 @@ import math
 from pathlib import Path
 
 from src.data.text_utils import read_jsonl
+from src.utils.tokenizers import BASE_TOKENIZER
 
 
 def ppl_for_model(model_id: str, sets: dict[str, list[str]], seq_len: int, batch: int, device: str):
@@ -23,9 +24,9 @@ def ppl_for_model(model_id: str, sets: dict[str, list[str]], seq_len: int, batch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     # All Qwen2.5 checkpoints share the same tokenizer; use the base one so token counts match.
-    tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B")
+    tok = AutoTokenizer.from_pretrained(BASE_TOKENIZER)
     dtype = torch.float16 if device == "cuda" else torch.float32
-    model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=dtype).to(device).eval()
+    model = AutoModelForCausalLM.from_pretrained(model_id, dtype=dtype).to(device).eval()
 
     results = {}
     for name, texts in sets.items():

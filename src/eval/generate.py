@@ -17,6 +17,7 @@ from pathlib import Path
 from tqdm import tqdm
 
 from src.data.text_utils import load_yaml, read_jsonl, write_jsonl
+from src.utils.tokenizers import CHAT_TOKENIZER
 
 SYSTEM = (
     "You are a helpful bilingual assistant. Reply in the same language as the user "
@@ -47,9 +48,9 @@ def main():
     cfg = load_yaml(args.config)
     g = cfg["generation"]
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct", padding_side="left")
+    tok = AutoTokenizer.from_pretrained(CHAT_TOKENIZER, padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, torch_dtype=torch.float16 if device == "cuda" else torch.float32
+        args.model, dtype=torch.float16 if device == "cuda" else torch.float32
     ).to(device).eval()
     stop_ids = [tok.convert_tokens_to_ids("<|im_end|>"), tok.convert_tokens_to_ids("<|endoftext|>")]
 
