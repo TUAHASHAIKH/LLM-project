@@ -26,3 +26,4 @@ wandb/
 
 # upload bundle
 *.zip
+.gradio/
