@@ -11,6 +11,7 @@ short_description: Bilingual Urdu–English chat that runs in your browser
 custom_headers:
   cross-origin-embedder-policy: credentialless
   cross-origin-opener-policy: same-origin
+  cross-origin-resource-policy: cross-origin
 models:
 - tuahashaikh/qwen2.5-0.5b-urdu-en-chat
 ---
