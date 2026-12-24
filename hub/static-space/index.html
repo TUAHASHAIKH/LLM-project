@@ -50,7 +50,7 @@
   </p>
 
   <div class="card" id="loader">
-    The model is a one-time download of about 1.1 GB; your browser keeps it for next time.
+    The model is a one-time download of about 850 MB; your browser keeps it for next time. It uses 4-bit weights to fit in the browser, so answers can differ a little from the full model's.
     <div style="margin-top:12px"><button class="primary" id="load">Load the model</button></div>
     <div class="bar" id="bar"><div></div></div>
     <div id="status"></div>
@@ -64,124 +64,97 @@
   <div class="row">
     <textarea id="input" dir="auto" placeholder="Type in Urdu or English… / اردو یا انگریزی میں لکھیں" disabled></textarea>
     <button class="primary" id="send" disabled>Send</button>
+    <button type="button" id="stop" style="display:none;background:transparent;color:var(--accent);padding:8px 14px">Stop</button>
   </div>
   <div class="foot">Answers come from a small research model and can be wrong. Greedy decoding, at most 150 new tokens.</div>
 </form>
 
 <script type="module">
-import { AutoTokenizer, AutoModelForCausalLM, TextStreamer, InterruptableStoppingCriteria, env }
-  from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
-
-env.allowLocalModels = false;
-const MODEL = "tuahashaikh/qwen2.5-0.5b-urdu-en-chat";
-const SYSTEM = "You are a helpful bilingual assistant. Reply in the same language as the user (Urdu or English) unless asked to translate.";
 const EXAMPLES = [
   "پاکستان کا قومی پھول کون سا ہے؟",
   "Translate into Urdu: Knowledge is power.",
   "اس جملے کا انگریزی میں ترجمہ کریں: آج موسم بہت خوشگوار ہے۔",
   "Explain photosynthesis in two sentences.",
 ];
-// Qwen2.5-0.5B base never trained <|im_end|>, and LoRA kept embeddings frozen, so at the end of an
-// answer the model sometimes emits stray tokens instead of stopping. The first one marks the end.
-const JUNK = /[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\uFFFD]|FilterWhere|PostalCodes|_Parms|RowAtIndexPath/u;
-const JUNK_STREAM = /[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]|FilterWhere|PostalCodes|_Parms|RowAtIndexPath/u;
-const trim = (t, re = JUNK) => { const m = t.match(re); return (m ? t.slice(0, m.index) : t).trim(); };
+const params = new URLSearchParams(location.search);  // ?local=/lm/&m=name serves a local copy (for testing)
+const MODEL = params.get("m") || "tuahashaikh/qwen2.5-0.5b-urdu-en-chat";
 const isUrdu = (t) => /[\u0600-\u06FF]/.test(t);
-
 const $ = (id) => document.getElementById(id);
-let tokenizer, model, busy = false;
+const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+let ready = false, busy = false, current = null;
 const history = [];
-const stopper = new InterruptableStoppingCriteria();
 
 for (const e of EXAMPLES) {
   const b = document.createElement("button");
   b.type = "button"; b.textContent = e; b.dir = "auto";
   if (isUrdu(e)) b.classList.add("ur");
-  b.onclick = () => { $("input").value = e; if (model) send(); };
+  b.onclick = () => { $("input").value = e; if (ready) send(); };
   $("examples").appendChild(b);
 }
 
-$("load").onclick = async () => {
-  $("load").disabled = true;
-  $("bar").style.display = "block";
-  $("status").textContent = "Downloading…";
-  const files = {};
-  const progress = (p) => {
-    if (p.status === "progress" && p.total) {
-      files[p.file] = [p.loaded, p.total];
-      const [l, t] = Object.values(files).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
-      $("bar").firstElementChild.style.width = (100 * l / t).toFixed(1) + "%";
-      $("status").textContent = `Downloading… ${(l / 1e6).toFixed(0)} / ${(t / 1e6).toFixed(0)} MB`;
-    }
-  };
-  try {
-    tokenizer = await AutoTokenizer.from_pretrained(MODEL);
-    model = await AutoModelForCausalLM.from_pretrained(MODEL, { dtype: "q8", device: "wasm", progress_callback: progress });
+function show(el, text) {
+  el.classList.remove("thinking");
+  el.textContent = text || "…";
+  el.classList.toggle("ur", isUrdu(text));
+  el.scrollIntoView({ block: "end" });
+}
+
+function finish() {
+  busy = false; current = null;
+  $("send").disabled = false; $("stop").style.display = "none"; $("input").focus();
+}
+
+worker.onmessage = ({ data }) => {
+  if (data.type === "progress") {
+    $("bar").firstElementChild.style.width = (100 * data.loaded / data.total).toFixed(1) + "%";
+    $("status").textContent = `Downloading… ${(data.loaded / 1e6).toFixed(0)} / ${(data.total / 1e6).toFixed(0)} MB`;
+    if (data.loaded >= data.total) $("status").textContent = "Starting the model…";
+  } else if (data.type === "ready") {
+    ready = true;
     $("loader").style.display = "none";
     $("input").disabled = false; $("send").disabled = false; $("input").focus();
-  } catch (err) {
-    console.error(err);
-    $("status").textContent = "Could not load the model: " + err.message + ". Reload the page to try again.";
-    $("load").disabled = false;
+  } else if (data.type === "partial" && current) {
+    show(current, data.text);
+  } else if (data.type === "done" && current) {
+    const answer = data.text || "(no answer)";
+    show(current, answer);
+    history.push({ role: "assistant", content: answer });
+    while (history.length > 6) history.splice(0, 2);  // keep the last 3 exchanges: the model is small
+    finish();
+  } else if (data.type === "error") {
+    console.error(data.message);
+    if (!ready) {
+      $("status").textContent = "Could not load the model: " + data.message + ". Reload the page to try again.";
+      $("load").disabled = false;
+    } else if (current) {
+      show(current, "Error: " + data.message);
+      history.pop();
+      finish();
+    }
   }
 };
 
-function bubble(cls, text) {
-  const d = document.createElement("div");
-  d.className = "msg " + cls; d.dir = "auto"; d.textContent = text;
-  if (isUrdu(text)) d.classList.add("ur");
-  $("chat").appendChild(d);
-  d.scrollIntoView({ block: "end" });
-  return d;
-}
+$("load").onclick = () => {
+  $("load").disabled = true;
+  $("bar").style.display = "block";
+  $("status").textContent = "Downloading…";
+  worker.postMessage({ type: "load", model: MODEL, local: params.get("local") });
+};
 
-function prompt() {
-  // ChatML, as in training (Qwen2.5-Instruct's template with our system prompt)
-  let s = `<|im_start|>system\n${SYSTEM}<|im_end|>\n`;
-  for (const m of history) s += `<|im_start|>${m.role}\n${m.content}<|im_end|>\n`;
-  return s + "<|im_start|>assistant\n";
-}
-
-async function send() {
+function send() {
   const text = $("input").value.trim();
-  if (!text || busy || !model) return;
-  busy = true; $("send").disabled = true; $("input").value = "";
-  bubble("user", text);
+  if (!text || busy || !ready) return;
+  busy = true; $("send").disabled = true; $("stop").style.display = ""; $("input").value = "";
+  const u = document.createElement("div");
+  u.className = "msg user"; u.dir = "auto"; $("chat").appendChild(u); show(u, text);
   history.push({ role: "user", content: text });
-  const out = bubble("bot thinking", "…");
-  let raw = "";
-  stopper.reset();
-  const streamer = new TextStreamer(tokenizer, {
-    skip_prompt: true, skip_special_tokens: true,
-    callback_function: (piece) => {
-      raw += piece;
-      if (JUNK_STREAM.test(raw)) stopper.interrupt();
-      const shown = trim(raw, JUNK_STREAM);
-      out.classList.remove("thinking");
-      out.textContent = shown || "…";
-      out.classList.toggle("ur", isUrdu(shown));
-      out.scrollIntoView({ block: "end" });
-    },
-  });
-  try {
-    const inputs = tokenizer(prompt(), { add_special_tokens: false });
-    await model.generate({
-      ...inputs, max_new_tokens: 150, do_sample: false, repetition_penalty: 1.1,
-      eos_token_id: [151645, 151643], streamer, stopping_criteria: stopper,
-    });
-    const answer = trim(raw) || "(no answer)";
-    out.textContent = answer;
-    out.classList.toggle("ur", isUrdu(answer));
-    history.push({ role: "assistant", content: answer });
-    while (history.length > 6) history.splice(0, 2);  // keep the last 3 exchanges: the model is small
-  } catch (err) {
-    console.error(err);
-    out.textContent = "Error: " + err.message;
-    history.pop();
-  }
-  busy = false; $("send").disabled = false; $("input").focus();
+  current = document.createElement("div");
+  current.className = "msg bot thinking"; current.dir = "auto"; current.textContent = "…";
+  $("chat").appendChild(current);
+  worker.postMessage({ type: "generate", history, maxNewTokens: 150 });
 }
 
+$("stop").onclick = () => worker.postMessage({ type: "stop" });
 $("form").onsubmit = (e) => { e.preventDefault(); send(); };
 $("input").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
