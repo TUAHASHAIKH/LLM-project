@@ -21,9 +21,18 @@ src/train/        train_cpt.py, train_sft.py, merge_lora.py
 src/eval/         perplexity.py, generate.py, judge.py, make_plots.py
 src/utils/        push_to_hub.py, parallel.py (one job per GPU)
 app/demo.py       Gradio bilingual chat
+hub/              Hub model cards, the in-browser demo Space, export_onnx.py, publish.py
 scripts/          run_all.sh (end-to-end on a GPU box), smoke_test.sh
 notebooks/        kaggle_runner.ipynb (2x T4, two jobs in parallel), colab_runner.ipynb (1 GPU, Drive-backed, resumable)
 ```
+
+## Models and demo
+
+- **Try it in the browser:** https://huggingface.co/spaces/tuahashaikh/urdu-english-chat
+  (runs on your device with Transformers.js; 4-bit weights, so some answers differ from the full model)
+- [tuahashaikh/qwen2.5-0.5b-urdu-en-chat](https://huggingface.co/tuahashaikh/qwen2.5-0.5b-urdu-en-chat): final assistant (CPT then SFT, merged)
+- [tuahashaikh/qwen2.5-0.5b-urdu-cpt](https://huggingface.co/tuahashaikh/qwen2.5-0.5b-urdu-cpt): CPT model, 70% Urdu
+- [tuahashaikh/qwen2.5-0.5b-urdu-en-sft-direct](https://huggingface.co/tuahashaikh/qwen2.5-0.5b-urdu-en-sft-direct): direct-SFT control
 
 ## Quick start
 

@@ -431,14 +431,12 @@ lowers the assistant's Urdu perplexity by a third (9.65 to 6.45), but at this sc
 yet produce better judged answers than SFT alone; knowledge and instruction following, not fluency, are the
 bottleneck.
 
-\paragraph{Resources.} Code, data statistics, generations and judge scores are at
-\url{https://github.com/TUAHASHAIKH/LLM-project}, with a Gradio demo in \texttt{app/demo.py}.
-Models (Hugging Face Hub, user \texttt{tuahashaikh}):
-\begin{itemize}\setlength{\itemsep}{0pt}\small
-  \item \texttt{qwen2.5-0.5b-urdu-cpt}: CPT model, 70\% Urdu
-  \item \texttt{qwen2.5-0.5b-urdu-en-chat}: final assistant (CPT$\to$SFT, merged); \texttt{-lora}: its SFT adapter
-  \item \texttt{qwen2.5-0.5b-urdu-en-sft-direct}: direct-SFT control
-\end{itemize}
+{\small\sloppy\paragraph{Resources.} Code, generations and judge scores:
+\url{https://github.com/TUAHASHAIKH/LLM-project} (Gradio demo in \texttt{app/demo.py}).
+In-browser demo (4-bit ONNX): \url{https://huggingface.co/spaces/tuahashaikh/urdu-english-chat}.
+Models on the Hugging Face Hub, user \texttt{tuahashaikh}: \texttt{qwen2.5-0.5b-urdu-cpt} (CPT, 70\% Urdu),
+\texttt{qwen2.5-0.5b-urdu-en-chat} (final assistant) and
+\texttt{qwen2.5-0.5b-urdu-en-sft-direct} (direct-SFT control).\par}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
