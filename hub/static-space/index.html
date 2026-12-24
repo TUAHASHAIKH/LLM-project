@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urdu–English Chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f7f8f9; --card:#fff; --ink:#1d2428; --muted:#5c6770; --line:#dde2e6; --accent:#1f7a5a; --user:#e7f3ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111417; --card:#1a1e22; --ink:#e7ebee; --muted:#9aa5ad; --line:#2c3338; --accent:#3fae86; --user:#1d2f28; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 Inter, system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:28px 18px 150px; }
+  h1 { font-size:1.6rem; margin:0 0 6px; }
+  .intro { color:var(--muted); margin:0 0 18px; }
+  a { color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  button { font:inherit; cursor:pointer; border-radius:8px; border:1px solid var(--accent); }
+  .primary { background:var(--accent); color:#fff; padding:8px 18px; }
+  .primary:disabled { opacity:.5; cursor:default; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin-top:12px; display:none; }
+  .bar > div { height:100%; width:0; background:var(--accent); transition:width .2s; }
+  #status { color:var(--muted); font-size:.92rem; margin-top:8px; min-height:1.3em; }
+  .examples { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  .examples button { background:transparent; color:var(--accent); padding:6px 12px; font-size:.93rem; }
+  .ur, [dir=rtl] { font-family:"Noto Nastaliq Urdu", serif; line-height:2.1; }
+  .msg { padding:10px 14px; border-radius:10px; margin:10px 0; white-space:pre-wrap; unicode-bidi:plaintext; max-width:92%; }
+  .msg.user { background:var(--user); margin-left:auto; }
+  .msg.bot { background:var(--card); border:1px solid var(--line); }
+  .msg.bot.thinking { color:var(--muted); }
+  form { position:fixed; left:0; right:0; bottom:0; background:var(--bg); border-top:1px solid var(--line); padding:12px 18px 8px; }
+  .row { max-width:760px; margin:0 auto; display:flex; gap:8px; }
+  textarea { flex:1; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; resize:none; height:48px; unicode-bidi:plaintext; }
+  .foot { max-width:760px; margin:6px auto 0; color:var(--muted); font-size:.8rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Urdu–English Chat</h1>
+  <p class="intro">
+    A small bilingual assistant: Qwen2.5-0.5B after continued pretraining on Urdu (with English replay)
+    and instruction fine-tuning, a semester project for the LLMs course at NUST, Islamabad.
+    It runs entirely in your browser, so nothing you type leaves your device. As a 0.5B model it often
+    gets facts wrong, especially in Urdu.
+    <a href="https://huggingface.co/tuahashaikh/qwen2.5-0.5b-urdu-en-chat">Model</a> ·
+    <a href="https://github.com/TUAHASHAIKH/LLM-project">Code and report</a>
+  </p>
+
+  <div class="card" id="loader">
+    The model is a one-time download of about 1.1 GB; your browser keeps it for next time.
+    <div style="margin-top:12px"><button class="primary" id="load">Load the model</button></div>
+    <div class="bar" id="bar"><div></div></div>
+    <div id="status"></div>
+  </div>
+
+  <div class="examples" id="examples"></div>
+  <div id="chat"></div>
+</main>
+
+<form id="form">
+  <div class="row">
+    <textarea id="input" dir="auto" placeholder="Type in Urdu or English… / اردو یا انگریزی میں لکھیں" disabled></textarea>
+    <button class="primary" id="send" disabled>Send</button>
+  </div>
+  <div class="foot">Answers come from a small research model and can be wrong. Greedy decoding, at most 150 new tokens.</div>
+</form>
+
+<script type="module">
+import { AutoTokenizer, AutoModelForCausalLM, TextStreamer, InterruptableStoppingCriteria, env }
+  from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
+
+env.allowLocalModels = false;
+const MODEL = "tuahashaikh/qwen2.5-0.5b-urdu-en-chat";
+const SYSTEM = "You are a helpful bilingual assistant. Reply in the same language as the user (Urdu or English) unless asked to translate.";
+const EXAMPLES = [
+  "پاکستان کا قومی پھول کون سا ہے؟",
+  "Translate into Urdu: Knowledge is power.",
+  "اس جملے کا انگریزی میں ترجمہ کریں: آج موسم بہت خوشگوار ہے۔",
+  "Explain photosynthesis in two sentences.",
+];
+// Qwen2.5-0.5B base never trained <|im_end|>, and LoRA kept embeddings frozen, so at the end of an
+// answer the model sometimes emits stray tokens instead of stopping. The first one marks the end.
+const JUNK = /[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\uFFFD]|FilterWhere|PostalCodes|_Parms|RowAtIndexPath/u;
+const JUNK_STREAM = /[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]|FilterWhere|PostalCodes|_Parms|RowAtIndexPath/u;
+const trim = (t, re = JUNK) => { const m = t.match(re); return (m ? t.slice(0, m.index) : t).trim(); };
+const isUrdu = (t) => /[\u0600-\u06FF]/.test(t);
+
+const $ = (id) => document.getElementById(id);
+let tokenizer, model, busy = false;
+const history = [];
+const stopper = new InterruptableStoppingCriteria();
+
+for (const e of EXAMPLES) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = e; b.dir = "auto";
+  if (isUrdu(e)) b.classList.add("ur");
+  b.onclick = () => { $("input").value = e; if (model) send(); };
+  $("examples").appendChild(b);
+}
+
+$("load").onclick = async () => {
+  $("load").disabled = true;
+  $("bar").style.display = "block";
+  $("status").textContent = "Downloading…";
+  const files = {};
+  const progress = (p) => {
+    if (p.status === "progress" && p.total) {
+      files[p.file] = [p.loaded, p.total];
+      const [l, t] = Object.values(files).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
+      $("bar").firstElementChild.style.width = (100 * l / t).toFixed(1) + "%";
+      $("status").textContent = `Downloading… ${(l / 1e6).toFixed(0)} / ${(t / 1e6).toFixed(0)} MB`;
+    }
+  };
+  try {
+    tokenizer = await AutoTokenizer.from_pretrained(MODEL);
+    model = await AutoModelForCausalLM.from_pretrained(MODEL, { dtype: "q8", device: "wasm", progress_callback: progress });
+    $("loader").style.display = "none";
+    $("input").disabled = false; $("send").disabled = false; $("input").focus();
+  } catch (err) {
+    console.error(err);
+    $("status").textContent = "Could not load the model: " + err.message + ". Reload the page to try again.";
+    $("load").disabled = false;
+  }
+};
+
+function bubble(cls, text) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls; d.dir = "auto"; d.textContent = text;
+  if (isUrdu(text)) d.classList.add("ur");
+  $("chat").appendChild(d);
+  d.scrollIntoView({ block: "end" });
+  return d;
+}
+
+function prompt() {
+  // ChatML, as in training (Qwen2.5-Instruct's template with our system prompt)
+  let s = `<|im_start|>system\n${SYSTEM}<|im_end|>\n`;
+  for (const m of history) s += `<|im_start|>${m.role}\n${m.content}<|im_end|>\n`;
+  return s + "<|im_start|>assistant\n";
+}
+
+async function send() {
+  const text = $("input").value.trim();
+  if (!text || busy || !model) return;
+  busy = true; $("send").disabled = true; $("input").value = "";
+  bubble("user", text);
+  history.push({ role: "user", content: text });
+  const out = bubble("bot thinking", "…");
+  let raw = "";
+  stopper.reset();
+  const streamer = new TextStreamer(tokenizer, {
+    skip_prompt: true, skip_special_tokens: true,
+    callback_function: (piece) => {
+      raw += piece;
+      if (JUNK_STREAM.test(raw)) stopper.interrupt();
+      const shown = trim(raw, JUNK_STREAM);
+      out.classList.remove("thinking");
+      out.textContent = shown || "…";
+      out.classList.toggle("ur", isUrdu(shown));
+      out.scrollIntoView({ block: "end" });
+    },
+  });
+  try {
+    const inputs = tokenizer(prompt(), { add_special_tokens: false });
+    await model.generate({
+      ...inputs, max_new_tokens: 150, do_sample: false, repetition_penalty: 1.1,
+      eos_token_id: [151645, 151643], streamer, stopping_criteria: stopper,
+    });
+    const answer = trim(raw) || "(no answer)";
+    out.textContent = answer;
+    out.classList.toggle("ur", isUrdu(answer));
+    history.push({ role: "assistant", content: answer });
+    while (history.length > 6) history.splice(0, 2);  // keep the last 3 exchanges: the model is small
+  } catch (err) {
+    console.error(err);
+    out.textContent = "Error: " + err.message;
+    history.pop();
+  }
+  busy = false; $("send").disabled = false; $("input").focus();
+}
+
+$("form").onsubmit = (e) => { e.preventDefault(); send(); };
+$("input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+</script>
+</body>
+</html>

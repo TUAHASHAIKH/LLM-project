@@ -30,6 +30,8 @@ LoRA training:
 2. **Supervised fine-tuning** on about 29.5k Urdu and English instructions in the ChatML format.
 
 The LoRA adapters were merged after each stage, so this repo is a plain `transformers` model.
+The `onnx/` folder has an 8-bit (weight-only) ONNX export for [Transformers.js](https://huggingface.co/docs/transformers.js),
+which the demo Space uses to run the model in the browser. It gives the same greedy answers as the full model.
 
 This was a semester project for the LLMs course at NUST, Islamabad, by Muhammad Tuaha,
 Muhammad Hamza Faisal, Muhammad Shahzaib and Hassam Ali.
